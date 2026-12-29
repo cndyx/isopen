@@ -1,4 +1,4 @@
-"""Mechanical engineering, GD&T, hole callout, math, and Greek symbols for IsoPen.
+"""Mechanical engineering, GD&T, hole callout, math, and Greek symbols for ISOpen.
 
 Covers:
   - Diameter signs: U+00D8 (Ø), U+00F8 (ø), U+2300 (⌀)

@@ -18,7 +18,7 @@ produces exact ISO 3098 pen widths:
 
 import math
 
-FAMILY_NAME = "IsoPen"
+FAMILY_NAME = "ISOpen"
 VERSION = "0.1.0"
 VERSION_FLOAT = 0.100
 

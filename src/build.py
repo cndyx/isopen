@@ -1,4 +1,4 @@
-"""Build IsoPen Regular and 15-deg Italic fonts (.ttf, .otf, .woff2) and specimens."""
+"""Build ISOpen Regular and 15-deg Italic fonts (.ttf, .otf, .woff2) and specimens."""
 
 from __future__ import annotations
 
@@ -101,15 +101,15 @@ def _name_strings(style: str) -> dict[str, str]:
     full = f"{FAMILY_NAME} {style}" if style != "Regular" else FAMILY_NAME
     ps = f"{FAMILY_NAME}-{style}"
     return {
-        "copyright": "Copyright (c) 2026 IsoPen Project Authors (https://github.com/cndyx/isopen). Licensed under SIL OFL 1.1.",
+        "copyright": "Copyright (c) 2026 ISOpen Project Authors (https://github.com/cndyx/isopen). Licensed under SIL OFL 1.1.",
         "familyName": FAMILY_NAME,
         "styleName": style,
         "uniqueFontIdentifier": f"{VERSION};ISOP;{ps}",
         "fullName": full,
         "version": f"Version {VERSION}",
         "psName": ps,
-        "manufacturer": "IsoPen Project Authors",
-        "designer": "IsoPen Project Authors",
+        "manufacturer": "ISOpen Project Authors",
+        "designer": "ISOpen Project Authors",
         "description": "Clean-room parametric ISO 3098 Type B technical lettering font for CAD drawings.",
         "vendorURL": "https://github.com/cndyx/isopen",
         "designerURL": "https://github.com/cndyx/isopen",

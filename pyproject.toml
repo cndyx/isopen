@@ -1,7 +1,7 @@
 [project]
 name = "isopen"
 version = "0.1.0"
-description = "IsoPen: Clean-room SIL OFL 1.1 parametric ISO 3098 Type B technical lettering font for CAD drawings"
+description = "ISOpen: Clean-room SIL OFL 1.1 parametric ISO 3098 Type B technical lettering font for CAD drawings"
 readme = "README.md"
 license = { text = "OFL-1.1" }
 requires-python = ">=3.10"

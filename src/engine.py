@@ -1,4 +1,4 @@
-"""Parametric centerline-to-outline stroke engine for IsoPen.
+"""Parametric centerline-to-outline stroke engine for ISOpen.
 
 Every glyph is described by clean geometric primitives in ISO 3098 grid units:
   - gx = 0 sits at (LSB + R), so outer left ink edge lies at LSB.

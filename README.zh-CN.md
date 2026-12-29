@@ -1,4 +1,4 @@
-# IsoPen
+# ISOpen
 
 [![License: OFL 1.1](https://img.shields.io/badge/License-SIL_OFL_1.1-blue.svg)](LICENSE)
 [![Standard: ISO 3098 Type B](https://img.shields.io/badge/Standard-ISO_3098_Type_B-0f766e.svg)](#核心度量)
@@ -8,12 +8,12 @@
 
 一套 **100% 净室开发、SIL OFL 1.1 开源许可**的参数化 **ISO 3098 Type B** 工程制图字体，适用于 SolidCraft、FreeCAD、KiCad、SolidWorks、AutoCAD 以及 PDF/SVG/DXF 与 Web/WASM 工程图渲染。
 
-![IsoPen CAD Specimen](docs/specimen_cad.png)
+![ISOpen CAD Specimen](docs/specimen_cad.png)
 
 ## 特性
 
 - **净室开源（`SIL OFL 1.1`，无保留字体名）**：全部字形由 Python 参数化骨架代码结合 Skia 圆头等宽扩边生成，零商业资产、零 GPL/LGPL 代码，可自由嵌入和裁剪子集。
-- **极轻量底包**：`IsoPen-Regular.ttf` 仅 **~38 KB**（WOFF2 仅 **~12 KB**），适合桌面端与 WebAssembly CAD 直接内置。
+- **极轻量底包**：`ISOpen-Regular.ttf` 仅 **~38 KB**（WOFF2 仅 **~12 KB**），适合桌面端与 WebAssembly CAD 直接内置。
 - **真·等宽 15° 斜体**：先对骨架中线做 15° 错切再等宽扩边，斜线与圆弧严格保持 $d = 0.1h$ 针管笔线宽。
 - **206 个机械工程字形（`v0.1.0`）**：完整 ASCII、**等宽表格数字 `0–9`**、孔标注（`⌀ Ø ⌴ ⌵ ↧`）与 ISO 1101 形位公差（`⌖ ○ ⌭ ⏤ ⏥ ⌒ ⌓ ∥ ⊥ ∠ ↗ ⌰ ◎ ⌯ ⌮ ⌳ □`）、公差运算符号、希腊字母与欧标拉丁字母。
 
@@ -21,9 +21,9 @@
 
 前往 [**GitHub Releases**](https://github.com/cndyx/isopen/releases) 下载完整压缩包，或在 [`dist/`](dist/) 中单独获取：
 
-- **桌面 CAD / PDF**：[`IsoPen-Regular.ttf`](dist/IsoPen-Regular.ttf) · [`IsoPen-Italic.ttf`](dist/IsoPen-Italic.ttf)
-- **OpenType CFF**：[`IsoPen-Regular.otf`](dist/IsoPen-Regular.otf) · [`IsoPen-Italic.otf`](dist/IsoPen-Italic.otf)
-- **Web / WASM**：[`IsoPen-Regular.woff2`](dist/IsoPen-Regular.woff2) · [`IsoPen-Italic.woff2`](dist/IsoPen-Italic.woff2)
+- **桌面 CAD / PDF**：[`ISOpen-Regular.ttf`](dist/ISOpen-Regular.ttf) · [`ISOpen-Italic.ttf`](dist/ISOpen-Italic.ttf)
+- **OpenType CFF**：[`ISOpen-Regular.otf`](dist/ISOpen-Regular.otf) · [`ISOpen-Italic.otf`](dist/ISOpen-Italic.otf)
+- **Web / WASM**：[`ISOpen-Regular.woff2`](dist/ISOpen-Regular.woff2) · [`ISOpen-Italic.woff2`](dist/ISOpen-Italic.woff2)
 
 ## 核心度量
 
@@ -38,7 +38,7 @@
 <details>
 <summary>完整字形一览表（206 个字形）</summary>
 
-![IsoPen Glyph Contact Sheet](docs/specimen_grid.png)
+![ISOpen Glyph Contact Sheet](docs/specimen_grid.png)
 
 </details>
 
@@ -46,7 +46,7 @@
 
 - **`v0.1.x` — 底包**：ISO 3098 Type B 拉丁、等宽数字、希腊、欧标重音、孔标注与 GD&T 符号（正体 + 15° 斜体）。
 - **`v0.2.x` — 打磨与扩展**：基于真实 CAD 图纸微调字距与细节，按需补充西里尔（GOST）等字符。
-- **`IsoPen GB / SC`（规划中）**：国标长仿宋扩展包——沿用完全一致的 `IsoPen` 度量，融合基于 SIL OFL 1.1 开源仿宋（如[朱雀仿宋](https://github.com/TrionesType/zhuque)）按 GB/T 14691 窄化（宽/高比约 `0.7`）的长仿宋汉字，实现西文底包到国标中英混排零位移升级。
+- **`ISOpen GB / SC`（规划中）**：国标长仿宋扩展包——沿用完全一致的 `ISOpen` 度量，融合基于 SIL OFL 1.1 开源仿宋（如[朱雀仿宋](https://github.com/TrionesType/zhuque)）按 GB/T 14691 窄化（宽/高比约 `0.7`）的长仿宋汉字，实现西文底包到国标中英混排零位移升级。
 
 ## 从源码构建
 
@@ -59,4 +59,4 @@ python -m src.build
 
 ## 开源许可
 
-Copyright (c) 2026 IsoPen Project Authors. 基于 [**SIL Open Font License 1.1**](LICENSE) 许可开源（未声明保留字体名）。
+Copyright (c) 2026 ISOpen Project Authors. 基于 [**SIL Open Font License 1.1**](LICENSE) 许可开源（未声明保留字体名）。
