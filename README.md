@@ -6,24 +6,31 @@
 
 English | [简体中文](README.zh-CN.md)
 
-A clean-room, **SIL OFL 1.1** parametric **ISO 3098 Type B** technical lettering font for CAD drawings (SolidCraft, FreeCAD, KiCad, SolidWorks, AutoCAD, PDF/SVG/DXF, and Web/WASM viewports).
+A clean-room, **SIL OFL 1.1** parametric **ISO 3098-1:2015 / ISO 3098-2:2000 Type B** technical lettering font family for CAD drawings (SolidCraft, FreeCAD, KiCad, SolidWorks, AutoCAD, PDF/SVG/DXF, and Web/WASM viewports), shipped in two metric-identical tiers:
+
+1. **`ISOpen` (Base — 219 glyphs, `32.3 KB` TTF / `11.7 KB` WOFF2)**: Pure ISO 3098 Type B Latin, tabular digits `0–9`, Greek, European Latin-1, hole callouts (`⌀ Ø ⌴ ⌵ ↧`), ISO 1101 GD&T symbols, and circled modifiers (`Ⓔ–Ⓤ`), in upright Regular + true equal-stroke 15° Italic.
+2. **`ISOpen GB` (`ISOpen 国标长仿宋` — 11,764 glyphs, GB/T 14691 hybrid)**: Metric-identical `ISOpen` base merged with 11,545 CJK ideographs & punctuation derived from SIL OFL 1.1 [Zhuque Fangsong](https://github.com/TrionesType/zhuque) (narrowed to exact GB/T 14691 $1/\sqrt{2} \approx 0.707$ long-FangSong ratio, Skia boolean-union stroke compensated, and horizontally centered). Upright `Regular` pairs upright ISO + upright Han; `Italic` pairs 75° sloped ISO + upright Han per GB/T 14691.
 
 ![ISOpen CAD Specimen](docs/specimen_cad.png)
 
+![ISOpen GB Specimen](docs/specimen_gb.png)
+
 ## Highlights
 
-- **100% Clean-Room & Permissive (`SIL OFL 1.1`)**: Generated programmatically from ISO 3098 centerline math and Skia round-cap stroke expansion—zero proprietary assets, zero GPL/LGPL sources, **no Reserved Font Name**.
-- **Tiny Footprint**: `ISOpen-Regular.ttf` is **~35 KB** (`~12 KB` WOFF2), ready to bundle directly in desktop or WASM CAD apps.
-- **True Equal-Stroke 15° Italic**: Centerlines are sheared *before* stroke expansion, keeping exact $d = 0.1h$ stroke width across diagonals and curves.
-- **219 Engineering Glyphs (`v0.1.1`)**: Printable ASCII, **tabular digits `0–9`**, hole-callout (`⌀ Ø ⌴ ⌵ ↧`), taper/origin/between (`⌲ ⌱ ⌳ ↔`), ISO 1101 GD&T (`⌖ ○ ⌭ ⏤ ⏥ ⌒ ⌓ ∥ ⊥ ∠ ↗ ⌰ ◎ ⌯ ⌮ □`) & circled modifiers (`Ⓔ Ⓕ Ⓘ Ⓛ Ⓜ Ⓟ Ⓡ Ⓢ Ⓣ Ⓤ`), math/tolerance signs, Greek, and core European Latin-1 letters.
+- **Strict ISO 3098-1:2015 / ISO 3098-2:2000 Modular Grid (`v0.2.0`)**: Zero overshoot (`OV = 0`), flat-top/flat-bottom straight-wall bowls (`3, 5, 6, 8, 9, B, C, D, G, J, P, R, a, b, c, d, e, g, h, n, p, q, u`), pure continuous ellipse `0`, shortened `5` top bar (`-0.5d`), full semicircle `P`/`R`, flattened-crown `S`/`s`, `7.0d` diameter `⌀` (`U+2300`), and automated **0 join-seam** + **exact tabular symmetry** build gates.
+- **100% Clean-Room & Permissive (`SIL OFL 1.1`)**: Zero proprietary outlines, zero GPL/LGPL sources, **no Reserved Font Name** (see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for Zhuque Fangsong OFL attribution in `ISOpen GB`).
+- **True Equal-Stroke 15° Italic (Cap-Midpoint Pivot)**: Centerlines are sheared around `y = 350` *before* stroke expansion, keeping exact $d = 0.1h$ stroke width while eliminating right overhang into following upright CJK characters.
+- **Drop-In Latin → GB/T 14691 Upgrade**: Both `ISOpen` and `ISOpen GB` share identical `UPM = 1000`, `sCapHeight = 700`, `sxHeight = 490`, and Latin/numeric/symbol advance widths—upgrading a drawing from `ISOpen` to `ISOpen GB` causes zero dimension reflow.
 
 ## Download
 
-Grab the latest ZIP archive from [**GitHub Releases**](https://github.com/cndyx/isopen/releases), or download individual files from [`dist/`](dist/):
+Grab the release ZIP archives from [**GitHub Releases**](https://github.com/cndyx/isopen/releases):
 
-- **Desktop / PDF**: [`ISOpen-Regular.ttf`](dist/ISOpen-Regular.ttf) · [`ISOpen-Italic.ttf`](dist/ISOpen-Italic.ttf)
-- **OpenType CFF**: [`ISOpen-Regular.otf`](dist/ISOpen-Regular.otf) · [`ISOpen-Italic.otf`](dist/ISOpen-Italic.otf)
-- **Web / WASM**: [`ISOpen-Regular.woff2`](dist/ISOpen-Regular.woff2) · [`ISOpen-Italic.woff2`](dist/ISOpen-Italic.woff2)
+- **`ISOpen-v0.2.0.zip`** — Lightweight ISO 3098 base package (`.ttf`, `.otf`, `.woff2`) — also tracked directly in [`dist/`](dist/):
+  - Desktop / PDF: [`ISOpen-Regular.ttf`](dist/ISOpen-Regular.ttf) · [`ISOpen-Italic.ttf`](dist/ISOpen-Italic.ttf)
+  - OpenType CFF: [`ISOpen-Regular.otf`](dist/ISOpen-Regular.otf) · [`ISOpen-Italic.otf`](dist/ISOpen-Italic.otf)
+  - Web / WASM: [`ISOpen-Regular.woff2`](dist/ISOpen-Regular.woff2) · [`ISOpen-Italic.woff2`](dist/ISOpen-Italic.woff2)
+- **`ISOpenGB-v0.2.0.zip`** — Full GB/T 14691 Chinese/ISO hybrid package (`ISOpenGB-Regular/Italic` `.ttf` & `.woff2`, 11,764 glyphs, distributed via GitHub Releases to keep git clone size tiny).
 
 ## Metrics
 
@@ -33,10 +40,11 @@ Grab the latest ZIP archive from [**GitHub Releases**](https://github.com/cndyx/
 | Stroke width $d$ (round cap/join) | $1d$ | `70` | `0.35 mm` |
 | Lowercase x-height $c_1$ / descender $c_2$ | $7d$ / $3d$ | `490` / `210` | `2.45` / `1.05 mm` |
 | Tabular digits `0–9` / spacing $a$ / word $e$ | $7d$ / $2d$ / $6d$ | `490` / `140` / `420` | `2.45` / `0.70` / `2.10 mm` |
-| Italic angle | $15^\circ$ | `-15.0°` | Equal `0.35 mm` |
+| Italic angle (pivoted at `y = 350`) | $15^\circ$ | `-15.0°` | Equal `0.35 mm` |
+| `ISOpen GB` Han median ink / advance | $1/\sqrt{2}$ (`0.707`) | `516 × 729` / `adv 619` | GB/T 14691 长仿宋 |
 
 <details>
-<summary>Complete Glyph Contact Sheet (219 glyphs)</summary>
+<summary>Complete Base Glyph Contact Sheet (219 glyphs)</summary>
 
 ![ISOpen Glyph Contact Sheet](docs/specimen_grid.png)
 
@@ -44,18 +52,23 @@ Grab the latest ZIP archive from [**GitHub Releases**](https://github.com/cndyx/
 
 ## Roadmap
 
-- **`v0.1.x` — Base**: Core ISO 3098 Type B Latin, digits, Greek, Latin-1, hole callout & GD&T (Regular + 15° Italic).
-- **`v0.2.x` — Polish & Extensions**: Optical/kerning refinements from real CAD drawings + Cyrillic (GOST) support.
-- **`ISOpen GB / SC` (Planned)**: Companion SIL OFL 1.1 Chinese package pairing identical `ISOpen` metrics with GB/T 14691 narrow FangSong (长仿宋, ~0.7 width-to-height ratio, derived from OFL FangSong such as [Zhuque Fangsong](https://github.com/TrionesType/zhuque)) for zero-shift Latin→CJK upgrades.
+- **`v0.2.0` (Current)**: Strict ISO 3098-1:2015 / ISO 3098-2:2000 high-frequency glyph refactor (`0–9`, `A–Z`, `a–z`, `⌀`, `:`) + first release of **`ISOpen GB`** (GB/T 14691 long-FangSong hybrid).
+- **`v0.2.x` (Next)**: Full glyph-by-glyph refinement of punctuation (`?`, `$`, `©`, `;` & unified dot sizing), Greek (`γ`, `ε`, `μ`), and ISO 7083:2021 / ISO 3040:2016 GD&T & hole symbols (`⌭`, `⌵`, `⏥`, `∥`, `↗`, `⌰`, `⌲`, `⌳`).
+- **`v0.3.x` (Planned)**: Cyrillic (GOST 2.304) and additional CAD symbols.
 
 ## Build from Source
 
 ```bash
 python -m venv .venv && source .venv/bin/activate   # Windows: .venv\Scripts\Activate.ps1
 pip install fonttools skia-pathops brotli pillow
+
+# 1) Build ISOpen base (~1s)
 python -m src.build
+
+# 2) Build ISOpen GB hybrid (requires ZhuqueFangsong-Regular.ttf under third_party/zhuque/)
+python -m src.build_gb
 ```
 
 ## License
 
-Copyright (c) 2026 ISOpen Project Authors. Licensed under the [**SIL Open Font License 1.1**](LICENSE) (no Reserved Font Name).
+Copyright (c) 2026 ISOpen Project Authors. Licensed under the [**SIL Open Font License 1.1**](LICENSE) (no Reserved Font Name). See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for third-party SIL OFL 1.1 notices used in `ISOpen GB`.

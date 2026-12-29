@@ -5,7 +5,7 @@ Built cleanly by composing diacritics onto the base ASCII GlyphDefs.
 
 from __future__ import annotations
 
-from .engine import GlyphDef, arc, circle, compose_glyphs, cubic, dot, line
+from .engine import GlyphDef, arc, arc_pt, circle, compose_glyphs, cubic, dot, line
 from .metrics import OV
 
 
@@ -73,6 +73,8 @@ def build_latin_ext_glyphs(by_name: dict[str, GlyphDef]) -> list[GlyphDef]:
     for b, n, cp in [("a", "adieresis", 0x00E4), ("o", "odieresis", 0x00F6), ("u", "udieresis", 0x00FC)]:
         add_diaeresis(b, n, cp, 8.2)
 
+    _ss_top = arc_pt(2.0, 7.0, 2.0, 2.0 + OV, -50)
+    _ss_bot = arc_pt(2.2, 2.45 - OV / 2, 2.2, 2.45 + OV / 2, -110)
     out.append(
         GlyphDef(
             name="germandbls",
@@ -81,10 +83,10 @@ def build_latin_ext_glyphs(by_name: dict[str, GlyphDef]) -> list[GlyphDef]:
             prims=(
                 line(0.0, 0.0, 0.0, 7.0),
                 arc(2.0, 7.0, 2.0, 2.0 + OV, -50, 180),
-                cubic((3.29, 5.47), (2.7, 5.0), (2.1, 4.9), (1.7, 4.9)),
+                cubic(_ss_top, (2.7, 5.0), (2.1, 4.9), (1.7, 4.9)),
                 line(1.7, 4.9, 2.2, 4.9),
-                arc(2.2, 2.45, 2.2, 2.45 + OV, -110, 90),
-                line(1.0, -OV, 1.45, -OV),
+                arc(2.2, 2.45 - OV / 2, 2.2, 2.45 + OV / 2, -110, 90),
+                line(1.0, _ss_bot[1], _ss_bot[0], _ss_bot[1]),
             ),
         )
     )

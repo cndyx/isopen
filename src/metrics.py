@@ -19,8 +19,8 @@ produces exact ISO 3098 pen widths:
 import math
 
 FAMILY_NAME = "ISOpen"
-VERSION = "0.1.1"
-VERSION_FLOAT = 0.101
+VERSION = "0.2.0"
+VERSION_FLOAT = 0.200
 
 UPM = 1000
 D = 70.0              # 1 grid unit = stroke width d = 0.1 h
@@ -50,8 +50,8 @@ SPACE_ADVANCE = 6.0   # word spacing e = 6d = 420 units
 DIGIT_WIDTH_G = 4.0
 DIGIT_ADVANCE = int(round((DIGIT_WIDTH_G + 1.0 + DEFAULT_LSB + DEFAULT_RSB) * D))  # 490
 
-# Subtle optical overshoot for rounded bowls (~1.1% of cap height)
-OV = 0.11
+# ISO 3098-1/2 uses a strict modular drafting grid with zero optical overshoot
+OV = 0.0
 
 ITALIC_ANGLE_DEG = 15.0
 ITALIC_TAN = math.tan(math.radians(ITALIC_ANGLE_DEG))

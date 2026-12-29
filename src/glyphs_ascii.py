@@ -10,7 +10,7 @@ Grid conventions:
 
 from __future__ import annotations
 
-from .engine import GlyphDef, arc, circle, cubic, dot, ellipse, line, poly
+from .engine import GlyphDef, arc, arc_pt, circle, cubic, dot, ellipse, line, poly
 from .metrics import D, DIGIT_ADVANCE, OV, SPACE_ADVANCE
 
 
@@ -69,35 +69,32 @@ def build_ascii_glyphs() -> list[GlyphDef]:
     # ------------------------------------------------------------------
     # Tabular Digits 0..9 (all advance = DIGIT_ADVANCE = 490 = 7d)
     # ------------------------------------------------------------------
-    # 0: classic ISO 3098 stadium (straight sides + top/bottom semicircles)
+    # 0: official ISO 3098-2 / 3098-5 (201) pure continuous ellipse (distinct from straight-sided 'O')
     g.append(
         _g(
             "zero",
             "0",
             4.0,
             [
-                line(0, 2.0, 0, 7.0),
-                line(4, 2.0, 4, 7.0),
-                arc(2.0, 7.0, 2.0, 2.0 + OV, 0, 180),
-                arc(2.0, 2.0, 2.0, 2.0 + OV, 180, 360),
+                ellipse(2.0, 4.5, 2.0, 4.5),
             ],
             adv=DIGIT_ADVANCE,
         )
     )
-    # 1: clean ISO 3098 angled flag + vertical stem, centered in tabular cell
+    # 1: official ISO 3098-2 / 3098-5 (202) crisp angled flag (1.8x1.8, well above 7d line) + vertical stem
     g.append(
         _g(
             "one",
             "1",
-            2.2,
+            1.8,
             [
-                poly((0.0, 6.8), (2.2, 9.0), (2.2, 0.0)),
+                poly((0.0, 7.2), (1.8, 9.0), (1.8, 0.0)),
             ],
             adv=DIGIT_ADVANCE,
-            x_shift=0.9,
+            x_shift=1.1,
         )
     )
-    # 2: smooth rounded arch + crisp diagonal + flat base
+    # 2: smooth rounded arch + crisp diagonal + flat base (exact trigonometric join)
     g.append(
         _g(
             "two",
@@ -105,39 +102,25 @@ def build_ascii_glyphs() -> list[GlyphDef]:
             4.0,
             [
                 arc(2.0, 7.0, 2.0, 2.0 + OV, -24, 162),
-                poly((3.827, 6.186), (0.0, 0.0), (4.0, 0.0)),
+                poly(arc_pt(2.0, 7.0, 2.0, 2.0 + OV, -24), (0.0, 0.0), (4.0, 0.0)),
             ],
             adv=DIGIT_ADVANCE,
         )
     )
-    # 3: classic ISO 3098 rounded upper + lower bowls
+    # 3: official ISO 3098-1:2015 Figure 3 — flat top/bottom + straight right wall + quarter-circle corners
     g.append(
         _g(
             "three",
             "3",
             4.0,
             [
-                line(0.2, 9.0, 2.1, 9.0),
-                arc(2.1, 7.0, 1.8, 2.0, -90, 90),
-                line(1.4, 5.0, 2.0, 5.0),
-                arc(2.0, 2.5, 2.0, 2.5 + OV, -90, 90),
-                line(0.0, -OV, 2.0, -OV),
-                arc(2.0, 2.5, 2.0, 2.5 + OV, 180, 270),  # soft left curl replaced below
-            ],
-            adv=DIGIT_ADVANCE,
-        )
-    )
-    # Replace 'three' cleanly without stray quarter-arc:
-    g.pop()
-    g.append(
-        _g(
-            "three",
-            "3",
-            4.0,
-            [
-                arc(2.0, 7.0, 1.9, 2.0 + OV, -90, 155),
-                line(1.5, 5.0, 2.0, 5.0),
-                arc(2.0, 2.5, 2.0, 2.5 + OV, -155, 90),
+                line(0.0, 9.0, 2.0, 9.0),
+                arc(2.0, 7.0, 2.0, 2.0, -90, 90),
+                line(1.2, 5.0, 2.0, 5.0),
+                arc(2.0, 3.0, 2.0, 2.0, 0, 90),
+                line(4.0, 3.0, 4.0, 2.0),
+                arc(2.0, 2.0, 2.0, 2.0, -90, 0),
+                line(2.0, 0.0, 0.0, 0.0),
             ],
             adv=DIGIT_ADVANCE,
         )
@@ -155,31 +138,35 @@ def build_ascii_glyphs() -> list[GlyphDef]:
             adv=DIGIT_ADVANCE,
         )
     )
-    # 5: crisp top bar, short left stem, smooth lower bowl
+    # 5: official ISO 3098-1:2015 Figure 3 — top bar 0.5d shorter than bowl (3.5 vs 4.0)
     g.append(
         _g(
             "five",
             "5",
             4.0,
             [
-                poly((3.8, 9.0), (0.2, 9.0), (0.2, 5.2), (2.0, 5.2)),
-                arc(2.0, 2.6, 2.0, 2.6 + OV, -150, 90),
+                poly((3.5, 9.0), (0.0, 9.0), (0.0, 5.2), (2.0, 5.2)),
+                arc(2.0, 3.2, 2.0, 2.0, 0, 90),
+                line(4.0, 3.2, 4.0, 2.0),
+                arc(2.0, 2.0, 2.0, 2.0, -90, 0),
+                line(2.0, 0.0, 0.0, 0.0),
             ],
             adv=DIGIT_ADVANCE,
         )
     )
-    # 6: sweeping top curve into full round lower bowl
+    # 6: official ISO 3098-2 — sweeping arch into flat-top stadium lower bowl
     g.append(
         _g(
             "six",
             "6",
             4.0,
             [
-                cubic((3.3, 9.0), (1.0, 8.6), (0.0, 6.4), (0.0, 3.0)),
-                line(0.0, 3.0, 0.0, 2.1),
-                arc(2.0, 2.1, 2.0, 2.1 + OV, 180, 360),
-                line(4.0, 2.1, 4.0, 3.1),
-                arc(2.0, 3.1, 2.0, 2.1, 0, 180),
+                cubic((3.0, 9.0), (1.0, 8.6), (0.0, 6.8), (0.0, 5.0)),
+                line(0.0, 5.0, 0.0, 2.0),
+                arc(2.0, 2.0, 2.0, 2.0, 180, 360),
+                line(4.0, 2.0, 4.0, 3.0),
+                arc(2.0, 3.0, 2.0, 2.0, 0, 90),
+                line(2.0, 5.0, 0.0, 5.0),
             ],
             adv=DIGIT_ADVANCE,
         )
@@ -196,31 +183,35 @@ def build_ascii_glyphs() -> list[GlyphDef]:
             adv=DIGIT_ADVANCE,
         )
     )
-    # 8: slightly narrower upper oval over fuller lower oval
+    # 8: official ISO 3098-2 — upper round loop over lower stadium loop, tangent at y=5.0
     g.append(
         _g(
             "eight",
             "8",
             4.0,
             [
-                ellipse(2.0, 7.0, 1.75, 2.0 + OV),
-                ellipse(2.0, 2.5, 2.0, 2.5 + OV),
+                ellipse(2.0, 7.0, 1.85, 2.0),
+                arc(2.0, 3.0, 2.0, 2.0, 0, 180),
+                line(0.0, 3.0, 0.0, 2.0),
+                line(4.0, 3.0, 4.0, 2.0),
+                arc(2.0, 2.0, 2.0, 2.0, 180, 360),
             ],
             adv=DIGIT_ADVANCE,
         )
     )
-    # 9: exact 180-deg rotation of 6
+    # 9: exact 180-deg rotation of ISO 3098-2 '6'
     g.append(
         _g(
             "nine",
             "9",
             4.0,
             [
-                cubic((0.7, 0.0), (3.0, 0.4), (4.0, 2.6), (4.0, 6.0)),
-                line(4.0, 6.0, 4.0, 6.9),
-                arc(2.0, 6.9, 2.0, 2.1 + OV, 0, 180),
-                line(0.0, 6.9, 0.0, 5.9),
-                arc(2.0, 5.9, 2.0, 2.1, 180, 360),
+                cubic((1.0, 0.0), (3.0, 0.4), (4.0, 2.2), (4.0, 4.0)),
+                line(4.0, 4.0, 4.0, 7.0),
+                arc(2.0, 7.0, 2.0, 2.0, 0, 180),
+                line(0.0, 7.0, 0.0, 6.0),
+                arc(2.0, 6.0, 2.0, 2.0, 180, 270),
+                line(2.0, 4.0, 4.0, 4.0),
             ],
             adv=DIGIT_ADVANCE,
         )
@@ -248,11 +239,13 @@ def build_ascii_glyphs() -> list[GlyphDef]:
             "B",
             5.0,
             [
-                poly((0.0, 0.0), (0.0, 9.0), (2.6, 9.0)),
-                arc(2.6, 7.0, 2.0, 2.0, -90, 90),
-                line(0.0, 5.0, 2.6, 5.0),
-                arc(2.6, 2.5, 2.4, 2.5, -90, 90),
-                line(0.0, 0.0, 2.6, 0.0),
+                poly((0.0, 0.0), (0.0, 9.0), (2.8, 9.0)),
+                arc(2.8, 7.0, 2.0, 2.0, -90, 90),
+                line(0.0, 5.0, 2.8, 5.0),
+                arc(2.8, 2.8, 2.2, 2.2, 0, 90),
+                line(5.0, 2.8, 5.0, 2.2),
+                arc(2.8, 2.2, 2.2, 2.2, -90, 0),
+                line(2.8, 0.0, 0.0, 0.0),
             ],
         )
     )
@@ -260,47 +253,51 @@ def build_ascii_glyphs() -> list[GlyphDef]:
         _g(
             "C",
             "C",
-            5.0,
-            [
-                arc(2.6, 6.5, 2.6, 2.5 + OV, 25, 180),
-                line(0.0, 2.5, 0.0, 6.5),
-                arc(2.6, 2.5, 2.6, 2.5 + OV, 180, 335),
-            ],
-        )
-    )
-    g.append(
-        _g(
-            "D",
-            "D",
-            5.0,
-            [
-                poly((0.0, 0.0), (0.0, 9.0), (2.3, 9.0)),
-                arc(2.3, 6.3, 2.7, 2.7, 0, 90),
-                line(5.0, 2.7, 5.0, 6.3),
-                arc(2.3, 2.7, 2.7, 2.7, 270, 360),
-                line(0.0, 0.0, 2.3, 0.0),
-            ],
-        )
-    )
-    g.append(
-        _g(
-            "E",
-            "E",
             4.6,
             [
-                poly((4.6, 9.0), (0.0, 9.0), (0.0, 0.0), (4.6, 0.0)),
-                line(0.0, 4.7, 3.8, 4.7),
+                line(4.6, 9.0, 2.5, 9.0),
+                arc(2.5, 6.5, 2.5, 2.5, 90, 180),
+                line(0.0, 6.5, 0.0, 2.5),
+                arc(2.5, 2.5, 2.5, 2.5, 180, 270),
+                line(2.5, 0.0, 4.6, 0.0),
             ],
         )
     )
     g.append(
         _g(
-            "F",
-            "F",
-            4.5,
+            "D",
+            "D",
+            5.0,
             [
-                poly((4.5, 9.0), (0.0, 9.0), (0.0, 0.0)),
-                line(0.0, 4.7, 3.6, 4.7),
+                poly((0.0, 0.0), (0.0, 9.0), (2.5, 9.0)),
+                arc(2.5, 6.5, 2.5, 2.5, 0, 90),
+                line(5.0, 2.5, 5.0, 6.5),
+                arc(2.5, 2.5, 2.5, 2.5, 270, 360),
+                line(0.0, 0.0, 2.5, 0.0),
+            ],
+        )
+    )
+    # E: official ISO 3098-2 / 3098-5 (005/00) — outer width 5.0d (4.0), middle bar at gy=5.0 (length 3.0 -> 4.0d)
+    g.append(
+        _g(
+            "E",
+            "E",
+            4.0,
+            [
+                poly((4.0, 9.0), (0.0, 9.0), (0.0, 0.0), (4.0, 0.0)),
+                line(0.0, 5.0, 3.0, 5.0),
+            ],
+        )
+    )
+    # F: official ISO 3098-2 / 3098-5 (006/00) — both bars equal outer length 5.0d (4.0), middle bar at gy=5.0
+    g.append(
+        _g(
+            "F",
+            "F",
+            4.0,
+            [
+                poly((4.0, 9.0), (0.0, 9.0), (0.0, 0.0)),
+                line(0.0, 5.0, 4.0, 5.0),
             ],
             rsb=0.8,
         )
@@ -311,10 +308,11 @@ def build_ascii_glyphs() -> list[GlyphDef]:
             "G",
             5.0,
             [
-                arc(2.5, 6.5, 2.5, 2.5 + OV, 25, 180),
-                line(0.0, 2.5, 0.0, 6.5),
-                arc(2.5, 2.5, 2.5, 2.5 + OV, 180, 360),
-                poly((5.0, 2.5), (5.0, 4.4), (2.8, 4.4)),
+                line(5.0, 9.0, 2.5, 9.0),
+                arc(2.5, 6.5, 2.5, 2.5, 90, 180),
+                line(0.0, 6.5, 0.0, 2.5),
+                arc(2.5, 2.5, 2.5, 2.5, 180, 270),
+                poly((2.5, 0.0), (5.0, 0.0), (5.0, 4.5), (3.0, 4.5)),
             ],
         )
     )
@@ -342,18 +340,21 @@ def build_ascii_glyphs() -> list[GlyphDef]:
             rsb=1.1,
         )
     )
+    # J: official ISO 3098-2 / 3098-5 (010/00) — outer width 4.0d (3.0), r=2.0 + 1.0 flat foot
     g.append(
         _g(
             "J",
             "J",
-            3.8,
+            3.0,
             [
-                line(3.8, 9.0, 3.8, 2.2),
-                arc(1.9, 2.2, 1.9, 2.2 + OV, 195, 360),
+                line(3.0, 9.0, 3.0, 2.0),
+                arc(1.0, 2.0, 2.0, 2.0, -90, 0),
+                line(1.0, 0.0, 0.0, 0.0),
             ],
             lsb=0.8,
         )
     )
+    # K: official ISO 3098-1:2015 Figure 3 — lower arm branches from upper diagonal at y=5.1
     g.append(
         _g(
             "K",
@@ -361,29 +362,31 @@ def build_ascii_glyphs() -> list[GlyphDef]:
             5.0,
             [
                 line(0.0, 0.0, 0.0, 9.0),
-                line(0.0, 3.6, 5.0, 9.0),
-                line(1.85, 5.6, 5.0, 0.0),
+                line(0.0, 3.0, 5.0, 9.0),
+                line(1.75, 5.1, 5.0, 0.0),
             ],
         )
     )
+    # L: official ISO 3098-2 / 3098-5 (012/00) — outer width 5.0d (4.0)
     g.append(
         _g(
             "L",
             "L",
-            4.4,
+            4.0,
             [
-                poly((0.0, 9.0), (0.0, 0.0), (4.4, 0.0)),
+                poly((0.0, 9.0), (0.0, 0.0), (4.0, 0.0)),
             ],
             rsb=0.8,
         )
     )
+    # M: official ISO 3098-1:2015 Figure 3 — outer width 7d (centerline 6.0), center V at y=4.2
     g.append(
         _g(
             "M",
             "M",
-            6.4,
+            6.0,
             [
-                poly((0.0, 0.0), (0.0, 9.0), (3.2, 2.4), (6.4, 9.0), (6.4, 0.0)),
+                poly((0.0, 0.0), (0.0, 9.0), (3.0, 4.2), (6.0, 9.0), (6.0, 0.0)),
             ],
         )
     )
@@ -405,61 +408,69 @@ def build_ascii_glyphs() -> list[GlyphDef]:
             [
                 line(0.0, 2.5, 0.0, 6.5),
                 line(5.0, 2.5, 5.0, 6.5),
-                arc(2.5, 6.5, 2.5, 2.5 + OV, 0, 180),
-                arc(2.5, 2.5, 2.5, 2.5 + OV, 180, 360),
+                arc(2.5, 6.5, 2.5, 2.5, 0, 180),
+                arc(2.5, 2.5, 2.5, 2.5, 180, 360),
             ],
         )
     )
+    # P: official ISO 3098-2 / 3098-5 (016/00) — full semicircle upper bowl r=2.5 (gy=4.0..9.0)
     g.append(
         _g(
             "P",
             "P",
-            4.8,
-            [
-                poly((0.0, 0.0), (0.0, 9.0), (2.6, 9.0)),
-                arc(2.6, 6.8, 2.2, 2.2, -90, 90),
-                line(0.0, 4.6, 2.6, 4.6),
-            ],
-        )
-    )
-    g.append(
-        _g(
-            "Q",
-            "Q",
             5.0,
+            [
+                poly((0.0, 0.0), (0.0, 9.0), (2.5, 9.0)),
+                arc(2.5, 6.5, 2.5, 2.5, -90, 90),
+                line(0.0, 4.0, 2.5, 4.0),
+            ],
+        )
+    )
+    # Q: official ISO 3098-2 / 3098-5 (017/00) — 5.0 body + 45-deg tail extending +1.0d past right wall to x=6.0
+    g.append(
+        _g(
+            "Q",
+            "Q",
+            6.0,
             [
                 line(0.0, 2.5, 0.0, 6.5),
                 line(5.0, 2.5, 5.0, 6.5),
-                arc(2.5, 6.5, 2.5, 2.5 + OV, 0, 180),
-                arc(2.5, 2.5, 2.5, 2.5 + OV, 180, 360),
-                line(3.1, 2.2, 5.2, -0.4),
+                arc(2.5, 6.5, 2.5, 2.5, 0, 180),
+                arc(2.5, 2.5, 2.5, 2.5, 180, 360),
+                line(3.6, 2.4, 6.0, 0.0),
             ],
-            rsb=1.1,
+            rsb=0.8,
         )
     )
+    # R: official ISO 3098-1:2015 Figure 2 & ISO 3098-5 (018/00) — full semicircle r=2.5 + leg from arc(-78 deg)
+    _r_leg = arc_pt(2.5, 6.5, 2.5, 2.5, -78)
     g.append(
         _g(
             "R",
             "R",
             5.0,
             [
-                poly((0.0, 0.0), (0.0, 9.0), (2.6, 9.0)),
-                arc(2.6, 6.8, 2.2, 2.2, -90, 90),
-                line(0.0, 4.6, 2.6, 4.6),
-                line(2.8, 4.6, 5.0, 0.0),
+                poly((0.0, 0.0), (0.0, 9.0), (2.5, 9.0)),
+                arc(2.5, 6.5, 2.5, 2.5, -90, 90),
+                line(0.0, 4.0, 2.5, 4.0),
+                line(_r_leg[0], _r_leg[1], 5.0, 0.0),
             ],
         )
     )
+    # S: official ISO 3098-2:2000 / 3098-5 — flat-crowned & flat-bottomed with crisp diagonal spine (G1 smooth)
     g.append(
         _g(
             "S",
             "S",
             5.0,
             [
-                arc(2.5, 6.8, 2.35, 2.2 + OV, 22, 180),
-                cubic((0.15, 6.8), (0.15, 5.0), (2.0, 4.85), (2.5, 4.65)),
-                cubic((2.5, 4.65), (3.1, 4.45), (5.0, 4.2), (5.0, 2.3)),
-                arc(2.5, 2.3, 2.5, 2.3 + OV, 200, 360),
+                cubic((4.60, 8.52), (3.95, 8.95), (3.25, 9.0), (2.4, 9.0)),
+                cubic((2.4, 9.0), (1.05, 9.0), (0.0, 8.20), (0.0, 7.00)),
+                cubic((0.0, 7.00), (0.0, 5.75), (0.7, 5.22), (1.6, 4.86)),
+                line(1.6, 4.86, 3.4, 4.14),
+                cubic((3.4, 4.14), (4.3, 3.78), (5.0, 3.30), (5.0, 2.05)),
+                cubic((5.0, 2.05), (5.0, 0.80), (3.95, 0.0), (2.5, 0.0)),
+                cubic((2.5, 0.0), (1.4, 0.0), (0.75, 0.16), (0.2, 0.56)),
             ],
         )
     )
@@ -550,7 +561,8 @@ def build_ascii_glyphs() -> list[GlyphDef]:
     )
 
     # ------------------------------------------------------------------
-    # Lowercase a..z (x-height gy = 0..6, ascenders to 9, descenders to -3)
+    # Lowercase a..z (strict ISO 3098-1:2015 / ISO 3098-2:2000 Type B grid:
+    #   x-height gy = 0..6, ascenders to 9, descenders to -3, flat caps + quarter-circle corners)
     # ------------------------------------------------------------------
     g.append(
         _g(
@@ -558,11 +570,12 @@ def build_ascii_glyphs() -> list[GlyphDef]:
             "a",
             4.0,
             [
-                arc(2.0, 4.5, 2.0, 1.5 + OV, 0, 150),
-                line(4.0, 4.5, 4.0, 0.0),
+                line(0.6, 6.0, 2.2, 6.0),
+                arc(2.2, 4.2, 1.8, 1.8, 0, 90),
+                line(4.0, 4.2, 4.0, 0.0),
                 line(4.0, 3.2, 1.6, 3.2),
-                arc(1.6, 1.6, 1.6, 1.6 + OV, 90, 270),
-                line(1.6, -OV, 4.0, -OV),
+                arc(1.6, 1.6, 1.6, 1.6, 90, 270),
+                line(1.6, 0.0, 4.0, 0.0),
             ],
         )
     )
@@ -573,11 +586,11 @@ def build_ascii_glyphs() -> list[GlyphDef]:
             4.0,
             [
                 line(0.0, 9.0, 0.0, 0.0),
-                line(0.0, 6.0, 2.0, 6.0),
-                arc(2.0, 4.0, 2.0, 2.0, 0, 90),
-                line(4.0, 2.0, 4.0, 4.0),
-                arc(2.0, 2.0, 2.0, 2.0, 270, 360),
-                line(0.0, 0.0, 2.0, 0.0),
+                line(0.0, 6.0, 2.2, 6.0),
+                arc(2.2, 4.2, 1.8, 1.8, 0, 90),
+                line(4.0, 1.8, 4.0, 4.2),
+                arc(2.2, 1.8, 1.8, 1.8, 270, 360),
+                line(0.0, 0.0, 2.2, 0.0),
             ],
         )
     )
@@ -587,9 +600,11 @@ def build_ascii_glyphs() -> list[GlyphDef]:
             "c",
             3.8,
             [
-                arc(2.0, 4.0, 2.0, 2.0 + OV, 28, 180),
-                line(0.0, 2.0, 0.0, 4.0),
-                arc(2.0, 2.0, 2.0, 2.0 + OV, 180, 332),
+                line(3.8, 6.0, 2.0, 6.0),
+                arc(2.0, 4.0, 2.0, 2.0, 90, 180),
+                line(0.0, 4.0, 0.0, 2.0),
+                arc(2.0, 2.0, 2.0, 2.0, 180, 270),
+                line(2.0, 0.0, 3.8, 0.0),
             ],
         )
     )
@@ -600,38 +615,40 @@ def build_ascii_glyphs() -> list[GlyphDef]:
             4.0,
             [
                 line(4.0, 9.0, 4.0, 0.0),
-                line(4.0, 6.0, 2.0, 6.0),
-                arc(2.0, 4.0, 2.0, 2.0, 90, 180),
-                line(0.0, 2.0, 0.0, 4.0),
-                arc(2.0, 2.0, 2.0, 2.0, 180, 270),
-                line(2.0, 0.0, 4.0, 0.0),
+                line(4.0, 6.0, 1.8, 6.0),
+                arc(1.8, 4.2, 1.8, 1.8, 90, 180),
+                line(0.0, 1.8, 0.0, 4.2),
+                arc(1.8, 1.8, 1.8, 1.8, 180, 270),
+                line(1.8, 0.0, 4.0, 0.0),
             ],
         )
     )
+    # e: official ISO 3098-1:2015 Figure 2 — flat bottom on baseline, straight left wall, horizontal crossbar
     g.append(
         _g(
             "e",
             "e",
             4.0,
             [
-                line(0.0, 3.2, 4.0, 3.2),
-                line(4.0, 3.2, 4.0, 4.0),
-                arc(2.0, 4.0, 2.0, 2.0 + OV, 0, 180),
+                line(4.0, 0.0, 2.0, 0.0),
+                arc(2.0, 2.0, 2.0, 2.0, 180, 270),
                 line(0.0, 2.0, 0.0, 4.0),
-                arc(2.0, 2.0, 2.0, 2.0 + OV, 180, 325),
+                arc(2.0, 4.0, 2.0, 2.0, 0, 180),
+                poly((4.0, 4.0), (4.0, 3.0), (0.0, 3.0)),
             ],
         )
     )
+    # f: official ISO 3098-2 / 3098-5 (106/00) — asymmetric ~1:2 crossbar (0.9 left, 1.7 right under hook)
     g.append(
         _g(
             "f",
             "f",
             2.8,
             [
-                line(1.2, 0.0, 1.2, 7.6),
-                arc(2.6, 7.6, 1.4, 1.4, 90, 180),
-                line(2.6, 9.0, 3.0, 9.0),
-                line(0.0, 6.0, 2.7, 6.0),
+                line(0.9, 0.0, 0.9, 7.8),
+                arc(2.1, 7.8, 1.2, 1.2, 90, 180),
+                line(2.1, 9.0, 2.8, 9.0),
+                line(0.0, 6.0, 2.6, 6.0),
             ],
             lsb=0.7,
             rsb=0.7,
@@ -643,16 +660,18 @@ def build_ascii_glyphs() -> list[GlyphDef]:
             "g",
             4.0,
             [
-                line(4.0, 6.0, 4.0, -1.0),
-                arc(2.0, -1.0, 2.0, 2.0, 200, 360),
-                line(4.0, 6.0, 2.0, 6.0),
-                arc(2.0, 4.0, 2.0, 2.0, 90, 180),
-                line(0.0, 2.0, 0.0, 4.0),
-                arc(2.0, 2.0, 2.0, 2.0, 180, 270),
-                line(2.0, 0.0, 4.0, 0.0),
+                line(4.0, 6.0, 4.0, -1.2),
+                arc(2.2, -1.2, 1.8, 1.8, -90, 0),
+                line(2.2, -3.0, 0.6, -3.0),
+                line(4.0, 6.0, 1.8, 6.0),
+                arc(1.8, 4.2, 1.8, 1.8, 90, 180),
+                line(0.0, 1.8, 0.0, 4.2),
+                arc(1.8, 1.8, 1.8, 1.8, 180, 270),
+                line(1.8, 0.0, 4.0, 0.0),
             ],
         )
     )
+    # h: official ISO 3098-1:2015 Figure 2
     g.append(
         _g(
             "h",
@@ -666,6 +685,7 @@ def build_ascii_glyphs() -> list[GlyphDef]:
             ],
         )
     )
+    # i: ISO 3098-2 (3A unified 1.08d round dot, top flush with cap height 10d = 700)
     g.append(
         _g(
             "i",
@@ -673,21 +693,23 @@ def build_ascii_glyphs() -> list[GlyphDef]:
             0.0,
             [
                 line(0.0, 0.0, 0.0, 6.0),
-                dot(0.0, 8.6, radius_scale=0.58),
+                dot(0.0, 8.96, radius_scale=0.54),
             ],
             lsb=1.1,
             rsb=1.1,
         )
     )
+    # j: ISO 3098-2 (3A unified 1.08d round dot, top flush with cap height 10d = 700)
     g.append(
         _g(
             "j",
             "j",
-            1.6,
+            1.8,
             [
-                line(1.6, 6.0, 1.6, -1.4),
-                arc(0.0, -1.4, 1.6, 1.6, 260, 360),
-                dot(1.6, 8.6, radius_scale=0.58),
+                line(1.8, 6.0, 1.8, -1.6),
+                arc(0.4, -1.6, 1.4, 1.4, -90, 0),
+                line(0.4, -3.0, 0.0, -3.0),
+                dot(1.8, 8.96, radius_scale=0.54),
             ],
             lsb=0.7,
             rsb=1.1,
@@ -700,8 +722,8 @@ def build_ascii_glyphs() -> list[GlyphDef]:
             3.8,
             [
                 line(0.0, 9.0, 0.0, 0.0),
-                line(0.0, 2.2, 3.6, 6.0),
-                line(1.5, 3.8, 3.8, 0.0),
+                line(0.0, 2.0, 3.8, 6.0),
+                line(1.52, 3.6, 3.8, 0.0),
             ],
         )
     )
@@ -756,11 +778,12 @@ def build_ascii_glyphs() -> list[GlyphDef]:
             [
                 line(0.0, 2.0, 0.0, 4.0),
                 line(4.0, 2.0, 4.0, 4.0),
-                arc(2.0, 4.0, 2.0, 2.0 + OV, 0, 180),
-                arc(2.0, 2.0, 2.0, 2.0 + OV, 180, 360),
+                arc(2.0, 4.0, 2.0, 2.0, 0, 180),
+                arc(2.0, 2.0, 2.0, 2.0, 180, 360),
             ],
         )
     )
+    # p: official ISO 3098-1:2015 Figure 2 — flat top/bottom + straight right wall + r=1.8 corners
     g.append(
         _g(
             "p",
@@ -768,11 +791,11 @@ def build_ascii_glyphs() -> list[GlyphDef]:
             4.0,
             [
                 line(0.0, 6.0, 0.0, -3.0),
-                line(0.0, 6.0, 2.0, 6.0),
-                arc(2.0, 4.0, 2.0, 2.0, 0, 90),
-                line(4.0, 2.0, 4.0, 4.0),
-                arc(2.0, 2.0, 2.0, 2.0, 270, 360),
-                line(0.0, 0.0, 2.0, 0.0),
+                line(0.0, 6.0, 2.2, 6.0),
+                arc(2.2, 4.2, 1.8, 1.8, 0, 90),
+                line(4.0, 1.8, 4.0, 4.2),
+                arc(2.2, 1.8, 1.8, 1.8, 270, 360),
+                line(0.0, 0.0, 2.2, 0.0),
             ],
         )
     )
@@ -783,50 +806,55 @@ def build_ascii_glyphs() -> list[GlyphDef]:
             4.0,
             [
                 line(4.0, 6.0, 4.0, -3.0),
-                line(4.0, 6.0, 2.0, 6.0),
-                arc(2.0, 4.0, 2.0, 2.0, 90, 180),
-                line(0.0, 2.0, 0.0, 4.0),
-                arc(2.0, 2.0, 2.0, 2.0, 180, 270),
-                line(2.0, 0.0, 4.0, 0.0),
+                line(4.0, 6.0, 1.8, 6.0),
+                arc(1.8, 4.2, 1.8, 1.8, 90, 180),
+                line(0.0, 1.8, 0.0, 4.2),
+                arc(1.8, 1.8, 1.8, 1.8, 180, 270),
+                line(1.8, 0.0, 4.0, 0.0),
             ],
         )
     )
+    # r: official ISO 3098-2 / 3098-5 (118/00) — clean 90-deg top-left corner + flat top + right quarter-turn
     g.append(
         _g(
             "r",
             "r",
-            2.6,
+            2.4,
             [
-                line(0.0, 0.0, 0.0, 6.0),
-                arc(1.7, 4.3, 1.7, 1.7, 90, 180),
-                line(1.7, 6.0, 2.6, 6.0),
+                poly((0.0, 0.0), (0.0, 6.0), (1.5, 6.0)),
+                arc(1.5, 5.1, 0.9, 0.9, 0, 90),
             ],
             rsb=0.7,
         )
     )
+    # s: official ISO 3098-2:2000 / 3098-5 — flat-crowned & flat-bottomed lowercase s (G1 smooth)
     g.append(
         _g(
             "s",
             "s",
             3.8,
             [
-                arc(1.9, 4.6, 1.75, 1.4 + OV, 20, 180),
-                cubic((0.15, 4.6), (0.15, 3.35), (1.5, 3.25), (1.9, 3.1)),
-                cubic((1.9, 3.1), (2.4, 2.95), (3.8, 2.8), (3.8, 1.55)),
-                arc(1.9, 1.55, 1.9, 1.55 + OV, 200, 360),
+                cubic((3.48, 5.62), (2.95, 5.95), (2.45, 6.0), (1.85, 6.0)),
+                cubic((1.85, 6.0), (0.80, 6.0), (0.0, 5.45), (0.0, 4.62)),
+                cubic((0.0, 4.62), (0.0, 3.80), (0.55, 3.50), (1.2, 3.24)),
+                line(1.2, 3.24, 2.6, 2.68),
+                cubic((2.6, 2.68), (3.25, 2.42), (3.8, 2.12), (3.8, 1.38)),
+                cubic((3.8, 1.38), (3.8, 0.55), (3.00, 0.0), (1.9, 0.0)),
+                cubic((1.9, 0.0), (1.1, 0.0), (0.6, 0.14), (0.15, 0.44)),
             ],
         )
     )
+    # t: official ISO 3098-2 / 3098-5 (120/00) — asymmetric ~1:2 crossbar (0.9 left, 1.9 right over foot)
     g.append(
         _g(
             "t",
             "t",
             2.8,
             [
-                line(1.2, 8.2, 1.2, 1.3),
-                arc(2.5, 1.3, 1.3, 1.3, 180, 270),
-                line(2.5, 0.0, 2.8, 0.0),
-                line(0.0, 6.0, 2.7, 6.0),
+                line(0.9, 9.0, 0.9, 1.3),
+                arc(2.2, 1.3, 1.3, 1.3, 180, 270),
+                line(2.2, 0.0, 2.8, 0.0),
+                line(0.0, 6.0, 2.8, 6.0),
             ],
             lsb=0.7,
             rsb=0.8,
@@ -882,15 +910,16 @@ def build_ascii_glyphs() -> list[GlyphDef]:
             rsb=0.8,
         )
     )
+    # y: official ISO 3098-2 / 3098-5 (125/00) — exact join at (2.0, 0.0) + smooth descender onto flat -3d tail
     g.append(
         _g(
             "y",
             "y",
             4.0,
             [
-                poly((0.0, 6.0), (1.93, 0.0)),
-                line(4.0, 6.0, 1.2, -2.1),
-                arc(0.3, -2.0, 0.95, 1.0, 250, 345),
+                line(0.0, 6.0, 2.0, 0.0),
+                line(4.0, 6.0, 1.5, -1.5),
+                cubic((1.5, -1.5), (1.15, -2.55), (0.80, -3.0), (0.0, -3.0)),
             ],
             lsb=0.7,
             rsb=0.7,
@@ -983,7 +1012,7 @@ def build_ascii_glyphs() -> list[GlyphDef]:
                 cubic((3.6, 7.2), (3.6, 5.9), (2.6, 5.2), (1.6, 4.6)),
                 cubic((1.6, 4.6), (0.3, 3.8), (0.0, 3.0), (0.0, 2.1)),
                 arc(2.15, 2.1, 2.15, 2.1 + OV, 180, 340),
-                line(4.17, 1.38, 5.2, 3.6),
+                line(*arc_pt(2.15, 2.1, 2.15, 2.1 + OV, 340), 5.2, 3.6),
             ],
         )
     )
@@ -1087,14 +1116,15 @@ def build_ascii_glyphs() -> list[GlyphDef]:
             rsb=0.7,
         )
     )
+    # colon: ISO 3098-2:2000 Type B — two compact round dots (~1.08d), cleanly centered for ratios (1:2)
     g.append(
         _g(
             "colon",
             ":",
             0.0,
             [
-                dot(0.0, 0.2, radius_scale=0.62),
-                dot(0.0, 5.2, radius_scale=0.62),
+                dot(0.0, 0.6, radius_scale=0.54),
+                dot(0.0, 4.4, radius_scale=0.54),
             ],
             lsb=1.1,
             rsb=1.1,
@@ -1145,7 +1175,7 @@ def build_ascii_glyphs() -> list[GlyphDef]:
             4.2,
             [
                 arc(2.1, 7.0, 2.1, 2.0 + OV, -35, 175),
-                cubic((3.82, 5.85), (3.0, 5.0), (2.1, 4.6), (2.1, 2.7)),
+                cubic(arc_pt(2.1, 7.0, 2.1, 2.0 + OV, -35), (3.0, 5.0), (2.1, 4.6), (2.1, 2.7)),
                 dot(2.1, 0.1, radius_scale=0.62),
             ],
         )
@@ -1159,7 +1189,7 @@ def build_ascii_glyphs() -> list[GlyphDef]:
                 # inner 'a' bowl
                 ellipse(3.6, 4.5, 1.45, 1.65),
                 line(5.05, 6.1, 5.05, 3.2),
-                arc(6.22, 3.2, 1.18, 1.25, 180, 360),
+                arc(6.225, 3.2, 1.175, 1.25, 180, 360),
                 # outer spiral
                 arc(3.7, 4.5, 3.7, 4.0, 0, 315),
                 line(7.4, 3.2, 7.4, 4.5),

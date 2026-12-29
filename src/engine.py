@@ -101,6 +101,12 @@ def arc(
     return Arc(cx, cy, rx, ry, a0, a1, stroke_scale=stroke_scale)
 
 
+def arc_pt(cx: float, cy: float, rx: float, ry: float, deg: float) -> Point:
+    """Return exact (x, y) on an ellipse arc at angle `deg` (zero seam rounding error)."""
+    rad = math.radians(deg)
+    return (cx + rx * math.cos(rad), cy + ry * math.sin(rad))
+
+
 def circle(cx: float, cy: float, r: float, *, stroke_scale: float = 1.0) -> Arc:
     return Arc(cx, cy, r, r, 0.0, 360.0, stroke_scale=stroke_scale)
 
@@ -180,18 +186,19 @@ def _add_circle_contour(p: pathops.Path, cx: float, cy: float, rad: float) -> No
 
 
 def _transform_factory(glyph: GlyphDef, italic: bool):
-    """Map grid (gx, gy) -> font units (x, y), applying 15-deg italic shear around y = 35."""
+    """Map grid (gx, gy) -> font units (x, y), applying 15-deg italic shear around cap midpoint."""
     x_base = (glyph.lsb_g + glyph.x_shift_g) * D + R
     y_base = R
-    # Slight centering compensation for italic so glyphs don't overhang too far right
-    italic_x_comp = -0.35 * D if italic else 0.0
+    # Shear around cap-height midpoint (y = 350) so italic glyphs stay centered in their advance cell
+    # and never overhang excessively into following upright CJK characters (e.g. italic "45" + upright "钢").
+    y_pivot = 350.0
     shear = ITALIC_TAN if italic else 0.0
 
     def tx(pt: Point) -> Point:
         x = x_base + pt[0] * D
         y = y_base + pt[1] * D
         if shear:
-            x = x + (y - y_base) * shear + italic_x_comp
+            x = x + (y - y_pivot) * shear
         return (x, y)
 
     return tx

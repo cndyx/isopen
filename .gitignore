@@ -9,6 +9,10 @@ __pycache__/
 .mypy_cache/
 .ruff_cache/
 
+# Cached upstream font downloads & heavy CJK build outputs
+third_party/
+dist/ISOpenGB-*
+
 # OS & editor junk
 .DS_Store
 Thumbs.db

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import math
 import os
 import sys
 from pathlib import Path
@@ -12,7 +13,7 @@ from fontTools.pens.boundsPen import BoundsPen
 from fontTools.ttLib import TTFont, newTable
 from fontTools.ttLib.tables._k_e_r_n import KernTable_format_0
 
-from .engine import GlyphDef, build_glyph_path, path_to_cff_charstring, path_to_ttf_glyph
+from .engine import Arc, Cubic, GlyphDef, Poly, _arc_to_cubics, build_glyph_path, path_to_cff_charstring, path_to_ttf_glyph
 from .glyphs_ascii import build_ascii_glyphs
 from .glyphs_latin_ext import build_latin_ext_glyphs
 from .glyphs_symbols import build_symbol_glyphs
@@ -283,11 +284,18 @@ def validate_font(ttf_path: Path, otf_path: Path, *, italic: bool) -> list[str]:
     if abs(h_ymin - 0.0) > tol or abs(h_ymax - CAP_HEIGHT) > tol:
         issues.append(f"Glyph 'H' true y-bounds expected [0, {CAP_HEIGHT}] (±{tol}), got [{h_ymin:.2f}, {h_ymax:.2f}]")
 
-    # 3. Exact tabular digits 0..9 advance width
+    # 3. Exact tabular digits 0..9 advance width & horizontal symmetry (Regular)
     for dname in ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine"]:
         adv, _ = tt["hmtx"][dname]
         if adv != DIGIT_ADVANCE:
             issues.append(f"Digit {dname} advance {adv} != {DIGIT_ADVANCE}")
+        if not italic:
+            dbp = BoundsPen(gset)
+            gset[dname].draw(dbp)
+            d_lsb = dbp.bounds[0]
+            d_rsb = adv - dbp.bounds[2]
+            if abs(d_lsb - d_rsb) > 2.0:
+                issues.append(f"Digit {dname} asymmetric sidebearings: LSB={d_lsb:.1f}, RSB={d_rsb:.1f}")
 
     # 4. Non-empty glyph net winding (TTF net area must be < 0 = CW outer)
     for name in tt.getGlyphOrder():
@@ -312,6 +320,43 @@ def validate_font(ttf_path: Path, otf_path: Path, *, italic: bool) -> list[str]:
             issues.append(f"OTF {name} invalid net area {ap.value:.1f} (expected > 0)")
     ot.close()
 
+    return issues
+
+
+def validate_skeleton_continuity(glyphs: list[GlyphDef]) -> list[str]:
+    """Fail if any unjoined primitive endpoint sits suspiciously close (0.005..0.25g) to another primitive."""
+    issues: list[str] = []
+    for g in glyphs:
+        pts: list[tuple[int, tuple[float, float]]] = []
+        for idx, prim in enumerate(g.prims):
+            if isinstance(prim, Poly) and not prim.closed and len(prim.pts) >= 2:
+                pts.append((idx, prim.pts[0]))
+                pts.append((idx, prim.pts[-1]))
+            elif isinstance(prim, Arc) and abs(prim.a1 - prim.a0) < 359.9:
+                segs = _arc_to_cubics(prim.cx, prim.cy, prim.rx, prim.ry, prim.a0, prim.a1)
+                if segs:
+                    pts.append((idx, segs[0][0]))
+                    pts.append((idx, segs[-1][3]))
+            elif isinstance(prim, Cubic):
+                pts.append((idx, prim.p0))
+                pts.append((idx, prim.p3))
+        # For each endpoint, check distance to its nearest endpoint on a DIFFERENT primitive.
+        # If it already cleanly meets another primitive (min_d <= 0.005), it is properly joined.
+        for i, (pi, pti) in enumerate(pts):
+            best_d = 999.0
+            best_pj = -1
+            for j, (pj, ptj) in enumerate(pts):
+                if pi == pj:
+                    continue
+                d = math.hypot(pti[0] - ptj[0], pti[1] - ptj[1])
+                if d < best_d:
+                    best_d = d
+                    best_pj = pj
+            if 0.005 < best_d < 0.22:
+                issues.append(
+                    f"[Skeleton] {g.name}: near-miss join seam dist={best_d:.4f}g "
+                    f"({best_d * D:.1f}u) between prim#{pi} and prim#{best_pj}"
+                )
     return issues
 
 
@@ -438,7 +483,9 @@ def main() -> int:
     reg_ttf, reg_otf, reg_woff2 = build_style(glyphs, dist_dir, style="Regular", italic=False)
     it_ttf, it_otf, it_woff2 = build_style(glyphs, dist_dir, style="Italic", italic=True)
 
-    all_issues: list[str] = []
+    all_issues: list[str] = validate_skeleton_continuity(glyphs)
+    if not all_issues:
+        print("[OK] Skeleton continuity check passed (0 join seams).")
     for label, ttf, otf, is_it in [
         ("Regular", reg_ttf, reg_otf, False),
         ("Italic", it_ttf, it_otf, True),

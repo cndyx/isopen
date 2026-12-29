@@ -18,7 +18,7 @@ from __future__ import annotations
 
 import math
 
-from .engine import GlyphDef, arc, circle, cubic, dot, ellipse, line, poly, scale_primitives
+from .engine import GlyphDef, arc, arc_pt, circle, cubic, dot, ellipse, line, poly, scale_primitives
 from .metrics import OV
 
 
@@ -41,15 +41,15 @@ def build_symbol_glyphs(ascii_by_name: dict[str, GlyphDef] | None = None) -> lis
     # ------------------------------------------------------------------
     # Diameter & Hole Callout Symbols
     # ------------------------------------------------------------------
-    # U+2300 (⌀): ISO 3098 diameter sign — true circle + 60-deg slash protruding cleanly
+    # U+2300 (⌀): ISO 3098-2:2000 / ISO 3098-5 (346) — 7.0d (0.7h) true circle + full-cap ~73-deg slash
     g.append(
         _s(
             "diameter",
             0x2300,
-            5.8,
+            6.0,
             [
-                circle(2.9, 4.5, 2.75),
-                line(0.4, 0.2, 5.4, 8.8),
+                circle(3.0, 4.5, 3.0),
+                line(1.65, 0.0, 4.35, 9.0),
             ],
             lsb=0.8,
             rsb=0.8,
@@ -464,44 +464,27 @@ def build_symbol_glyphs(ascii_by_name: dict[str, GlyphDef] | None = None) -> lis
             [poly((0.0, 4.2), (1.4, 0.0), (3.6, 9.0), (5.4, 9.0))],
         )
     )
-    # Superscripts ¹ ² ³ (for mm², mm³, etc.)
-    g.append(
-        _s(
-            "onesuperior",
-            0x00B9,
-            1.6,
-            [poly((0.0, 8.1), (1.4, 9.4), (1.4, 4.6), stroke_scale=0.82)],
-            lsb=0.7,
-            rsb=0.7,
-        )
-    )
-    g.append(
-        _s(
-            "twosuperior",
-            0x00B2,
-            2.6,
-            [
-                arc(1.3, 8.2, 1.3, 1.2, -25, 165, stroke_scale=0.82),
-                poly((2.48, 7.69), (0.0, 4.6), (2.6, 4.6), stroke_scale=0.82),
-            ],
-            lsb=0.6,
-            rsb=0.6,
-        )
-    )
-    g.append(
-        _s(
-            "threesuperior",
-            0x00B3,
-            2.6,
-            [
-                arc(1.3, 8.2, 1.25, 1.2, -90, 155, stroke_scale=0.82),
-                line(0.9, 7.0, 1.3, 7.0, stroke_scale=0.82),
-                arc(1.3, 5.8, 1.3, 1.2, -155, 90, stroke_scale=0.82),
-            ],
-            lsb=0.6,
-            rsb=0.6,
-        )
-    )
+    # Superscripts ¹ ² ³ (for mm², mm³, etc.) — scaled directly from ISO 3098 digits 1, 2, 3
+    if ascii_by_name:
+        sup_scale = 0.54
+        sup_dy = 4.6
+        for gname, cp, digit_name in (
+            ("onesuperior", 0x00B9, "one"),
+            ("twosuperior", 0x00B2, "two"),
+            ("threesuperior", 0x00B3, "three"),
+        ):
+            base = ascii_by_name[digit_name]
+            prims = scale_primitives(base.prims, scale=sup_scale, dx=0.0, dy=sup_dy, stroke_scale=0.80)
+            g.append(
+                _s(
+                    gname,
+                    cp,
+                    round(base.width_g * sup_scale, 3),
+                    prims,
+                    lsb=0.65,
+                    rsb=0.65,
+                )
+            )
     # Primes (arcminute ′ and arcsecond ″)
     g.append(_s("prime", 0x2032, 0.8, [line(0.0, 6.4, 0.8, 9.2)], lsb=0.6, rsb=0.7))
     g.append(
@@ -534,9 +517,9 @@ def build_symbol_glyphs(ascii_by_name: dict[str, GlyphDef] | None = None) -> lis
             4.2,
             [
                 arc(2.1, 7.5, 1.9, 1.5, 25, 195),
-                cubic((0.26, 7.1), (0.6, 5.6), (3.8, 5.1), (4.0, 3.6)),
+                cubic(arc_pt(2.1, 7.5, 1.9, 1.5, 195), (0.6, 5.6), (3.8, 5.1), (4.0, 3.6)),
                 arc(2.1, 1.5, 1.9, 1.5, 205, 375),
-                cubic((3.84, 2.1), (3.4, 3.6), (0.4, 4.1), (0.2, 5.5)),
+                cubic(arc_pt(2.1, 1.5, 1.9, 1.5, 375), (3.4, 3.6), (0.4, 4.1), (0.2, 5.5)),
             ],
         )
     )
@@ -635,8 +618,8 @@ def build_symbol_glyphs(ascii_by_name: dict[str, GlyphDef] | None = None) -> lis
                 line(0.0, 0.0, 1.9, 0.0),
                 line(4.1, 0.0, 6.0, 0.0),
                 arc(3.0, 5.2, 2.9, 3.8 + OV, -52, 232),
-                line(1.22, 2.2, 1.9, 0.0),
-                line(4.78, 2.2, 4.1, 0.0),
+                line(*arc_pt(3.0, 5.2, 2.9, 3.8 + OV, 232), 1.9, 0.0),
+                line(*arc_pt(3.0, 5.2, 2.9, 3.8 + OV, -52), 4.1, 0.0),
             ],
         )
     )
@@ -650,7 +633,7 @@ def build_symbol_glyphs(ascii_by_name: dict[str, GlyphDef] | None = None) -> lis
             [
                 cubic((4.6, 5.8), (3.4, 1.0), (2.4, -OV), (1.5, -OV)),
                 arc(1.5, 3.0, 1.5, 3.0 + OV, 90, 270),
-                cubic((1.5, 6.0 + OV), (2.6, 6.0 + OV), (3.4, 4.2), (4.2, 0.5)),
+                cubic((1.5, 6.0 + OV), (2.6, 6.0 + OV), (3.4, 4.2), arc_pt(4.6, 0.6, 0.45, 0.6, 200)),
                 arc(4.6, 0.6, 0.45, 0.6, 200, 310),
             ],
         )
@@ -664,7 +647,7 @@ def build_symbol_glyphs(ascii_by_name: dict[str, GlyphDef] | None = None) -> lis
                 line(0.0, -3.0, 0.0, 7.0),
                 arc(2.0, 7.0, 2.0, 2.0 + OV, -60, 180),
                 line(1.4, 5.0, 2.2, 5.0),
-                arc(2.2, 2.5, 2.2, 2.5 + OV, -160, 90),
+                arc(2.2, 2.5 - OV / 2, 2.2, 2.5 + OV / 2, -160, 90),
             ],
         )
     )
@@ -698,9 +681,9 @@ def build_symbol_glyphs(ascii_by_name: dict[str, GlyphDef] | None = None) -> lis
             0x03B5,
             3.8,
             [
-                arc(2.0, 4.6, 1.8, 1.4 + OV, 25, 270),
+                arc(2.0, 4.6 + OV / 2, 1.8, 1.4 + OV / 2, 25, 270),
                 line(1.2, 3.2, 2.8, 3.2),
-                arc(2.0, 1.6, 2.0, 1.6 + OV, 90, 335),
+                arc(2.0, 1.6 - OV / 2, 2.0, 1.6 + OV / 2, 90, 335),
             ],
         )
     )
