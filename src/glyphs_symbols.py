@@ -7,7 +7,9 @@ Covers:
                      U+25CB (○), U+232D (⌭ cylindricity), U+2312 (⌒), U+2313 (⌓),
                      U+23E4 (⏤ straightness), U+23E5 (⏥ flatness), U+2197 (↗),
                      U+2330 (⌰ total runout), U+232F (⌯ symmetry), U+232E (⌮ all around),
-                     U+2333 (⌳ slope), U+25A1 (□ square)
+                     U+2331 (⌱ dimension origin), U+2332 (⌲ conical taper),
+                     U+2333 (⌳ slope), U+2194 (↔ between), U+25A1 (□ square),
+                     U+24BA..U+24CA (Ⓔ Ⓕ Ⓘ Ⓛ Ⓜ Ⓟ Ⓡ Ⓢ Ⓣ Ⓤ circled modifiers)
   - Math/tolerance: ± ° × ÷ − – — · ≤ ≥ ≠ ≈ ∞ √ ¹ ² ³ ′ ″ ‰
   - Greek:          Α..Ω, α..ω, µ (U+00B5)
 """
@@ -16,7 +18,7 @@ from __future__ import annotations
 
 import math
 
-from .engine import GlyphDef, arc, circle, cubic, dot, ellipse, line, poly
+from .engine import GlyphDef, arc, circle, cubic, dot, ellipse, line, poly, scale_primitives
 from .metrics import OV
 
 
@@ -33,7 +35,7 @@ def _s(
     return GlyphDef(name=name, codepoints=cps, width_g=w, prims=tuple(prims), lsb_g=lsb, rsb_g=rsb)
 
 
-def build_symbol_glyphs() -> list[GlyphDef]:
+def build_symbol_glyphs(ascii_by_name: dict[str, GlyphDef] | None = None) -> list[GlyphDef]:
     g: list[GlyphDef] = []
 
     # ------------------------------------------------------------------
@@ -149,16 +151,16 @@ def build_symbol_glyphs() -> list[GlyphDef]:
     )
     # U+25CB (○): Circularity / Roundness
     g.append(_s("circularity", 0x25CB, 6.4, [circle(3.2, 4.5, 3.2)], lsb=0.8, rsb=0.8))
-    # U+232D (⌭): Cylindricity (circle centered cleanly between two 65-deg parallel lines)
+    # U+232D (⌭): Cylindricity (circle cleanly separated between two ~68-deg parallel lines)
     g.append(
         _s(
             "cylindricity",
             0x232D,
-            8.4,
+            9.6,
             [
-                circle(4.2, 4.5, 1.95),
-                line(0.0, 1.1, 2.9, 7.9),
-                line(5.5, 1.1, 8.4, 7.9),
+                circle(4.8, 4.5, 1.80),
+                line(0.0, 1.0, 2.8, 8.0),
+                line(6.8, 1.0, 9.6, 8.0),
             ],
             lsb=0.8,
             rsb=0.8,
@@ -237,18 +239,18 @@ def build_symbol_glyphs() -> list[GlyphDef]:
             rsb=0.8,
         )
     )
-    # U+2330 (⌰): Total runout (two parallel ↗ arrows joined at bottom)
+    # U+2330 (⌰): Total runout (two parallel ↗ arrows joined at bottom, clear spacing at 2.5-3.5mm)
     g.append(
         _s(
             "totalrunout",
             0x2330,
-            8.4,
+            9.2,
             [
-                line(0.0, 1.2, 4.2, 1.2),
-                line(0.0, 1.2, 4.2, 8.2),
-                poly((1.9, 7.6), (4.2, 8.2), (4.2, 5.8)),
-                line(4.2, 1.2, 8.4, 8.2),
-                poly((6.1, 7.6), (8.4, 8.2), (8.4, 5.8)),
+                line(0.0, 1.0, 5.0, 1.0),
+                line(0.0, 1.0, 4.2, 8.2),
+                poly((1.9, 7.3), (4.2, 8.2), (4.2, 5.7)),
+                line(5.0, 1.0, 9.2, 8.2),
+                poly((6.9, 7.3), (9.2, 8.2), (9.2, 5.7)),
             ],
             lsb=0.8,
             rsb=0.8,
@@ -282,8 +284,67 @@ def build_symbol_glyphs() -> list[GlyphDef]:
     )
     # U+232E (⌮): All around (circle)
     g.append(_s("allaround", 0x232E, 5.0, [circle(2.5, 4.5, 2.5)], lsb=0.8, rsb=0.8))
+    # U+2331 (⌱): Dimension origin (origin circle + right witness line)
+    g.append(
+        _s(
+            "dimensionorigin",
+            0x2331,
+            6.8,
+            [circle(1.4, 4.5, 1.4), line(2.8, 4.5, 6.8, 4.5)],
+            lsb=0.8,
+            rsb=0.8,
+        )
+    )
+    # U+2332 (⌲): Conical taper (ISO 3040 taper triangle pointing right)
+    g.append(
+        _s(
+            "conicaltaper",
+            0x2332,
+            7.2,
+            [poly((0.0, 2.0), (7.2, 4.5), (0.0, 7.0), closed=True)],
+            lsb=0.8,
+            rsb=0.8,
+        )
+    )
     # U+2333 (⌳): Slope
     g.append(_s("slope", 0x2333, 6.6, [poly((0.0, 2.0), (6.6, 2.0), (0.0, 6.6))], lsb=0.8, rsb=0.8))
+    # U+2194 (↔): Between (ISO 1101 / ASME Y14.5 modifier)
+    g.append(
+        _s(
+            "arrowboth",
+            0x2194,
+            7.4,
+            [
+                line(0.0, 4.5, 7.4, 4.5),
+                poly((2.1, 6.1), (0.0, 4.5), (2.1, 2.9)),
+                poly((5.3, 6.1), (7.4, 4.5), (5.3, 2.9)),
+            ],
+            lsb=0.8,
+            rsb=0.8,
+        )
+    )
+    # U+24BA..U+24CA: ISO 1101 / ASME Y14.5 circled single-letter modifiers (prevents OS Emoji fallback on Ⓜ)
+    if ascii_by_name:
+        circled_specs = [
+            ("circledE", 0x24BA, "E"),
+            ("circledF", 0x24BB, "F"),
+            ("circledI", 0x24BE, "I"),
+            ("circledL", 0x24C1, "L"),
+            ("circledM", 0x24C2, "M"),
+            ("circledP", 0x24C5, "P"),
+            ("circledR", 0x24C7, "R"),
+            ("circledS", 0x24C8, "S"),
+            ("circledT", 0x24C9, "T"),
+            ("circledU", 0x24CA, "U"),
+        ]
+        mod_r = 4.0
+        mod_scale = 0.48
+        mod_dy = 4.5 - (9.0 * mod_scale) / 2.0
+        for gname, cp, letter in circled_specs:
+            base = ascii_by_name[letter]
+            dx = mod_r - (base.width_g * mod_scale) / 2.0
+            inner = scale_primitives(base.prims, scale=mod_scale, dx=dx, dy=mod_dy, stroke_scale=0.78)
+            g.append(_s(gname, cp, mod_r * 2.0, [circle(mod_r, 4.5, mod_r), *inner], lsb=0.8, rsb=0.8))
     # U+25A1 (□): Square (e.g. □20)
     g.append(
         _s(
@@ -457,12 +518,12 @@ def build_symbol_glyphs() -> list[GlyphDef]:
         _s(
             "perthousand",
             0x2030,
-            8.4,
+            9.2,
             [
                 line(0.8, 0.0, 5.2, 9.0),
-                circle(1.1, 7.4, 1.1),
-                circle(4.5, 1.6, 1.1),
-                circle(7.3, 1.6, 1.1),
+                circle(1.1, 7.4, 1.05),
+                circle(4.7, 1.6, 1.05),
+                circle(8.1, 1.6, 1.05),
             ],
         )
     )
@@ -689,7 +750,6 @@ def build_symbol_glyphs() -> list[GlyphDef]:
             4.2,
             [
                 line(0.0, 6.0, 0.0, -3.0),
-                line(0.0, 1.6, 0.0, 6.0),
                 arc(1.7, 1.6, 1.7, 1.6 + OV, 180, 270),
                 line(1.7, -OV, 4.0, -OV),
                 line(4.0, 6.0, 4.0, 0.8),

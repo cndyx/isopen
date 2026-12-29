@@ -207,7 +207,7 @@ def build_glyph_path(
     *,
     italic: bool = False,
     clockwise: bool = True,
-    conic_tol: float = 0.15,
+    conic_tol: float = 1.0,
 ) -> pathops.Path:
     """Expand a GlyphDef into clean, non-overlapping, properly wound contours.
 
@@ -293,7 +293,7 @@ def path_to_ttf_glyph(path: pathops.Path):
 
     tt_pen = TTGlyphPen(None)
     round_pen = RoundingPen(tt_pen)
-    cu2qu_pen = Cu2QuPen(round_pen, max_err=0.5, reverse_direction=False)
+    cu2qu_pen = Cu2QuPen(round_pen, max_err=1.0, reverse_direction=False)
     path.draw(cu2qu_pen)
     return tt_pen.glyph()
 
@@ -334,6 +334,51 @@ def path_to_cff_charstring(path: pathops.Path, advance_width: int, private_dict)
     round_pen = RoundingPen(t2_pen)
     path.draw(_ExactQuadToCubicPen(round_pen))
     return t2_pen.getCharString(private=private_dict)
+
+
+def scale_primitives(
+    prims: Iterable[Primitive],
+    *,
+    scale: float,
+    dx: float = 0.0,
+    dy: float = 0.0,
+    stroke_scale: float = 1.0,
+) -> list[Primitive]:
+    """Uniformly scale and translate geometric primitives in ISO 3098 grid units."""
+    out: list[Primitive] = []
+    for prim in prims:
+        if isinstance(prim, Poly):
+            pts = tuple((x * scale + dx, y * scale + dy) for x, y in prim.pts)
+            out.append(Poly(pts, closed=prim.closed, stroke_scale=prim.stroke_scale * stroke_scale))
+        elif isinstance(prim, Arc):
+            out.append(
+                Arc(
+                    prim.cx * scale + dx,
+                    prim.cy * scale + dy,
+                    prim.rx * scale,
+                    prim.ry * scale,
+                    prim.a0,
+                    prim.a1,
+                    stroke_scale=prim.stroke_scale * stroke_scale,
+                )
+            )
+        elif isinstance(prim, Cubic):
+            tx = lambda pt: (pt[0] * scale + dx, pt[1] * scale + dy)
+            out.append(
+                Cubic(
+                    tx(prim.p0),
+                    tx(prim.p1),
+                    tx(prim.p2),
+                    tx(prim.p3),
+                    stroke_scale=prim.stroke_scale * stroke_scale,
+                )
+            )
+        elif isinstance(prim, Dot):
+            out.append(Dot(prim.cx * scale + dx, prim.cy * scale + dy, radius_scale=prim.radius_scale * scale))
+        elif isinstance(prim, FilledPoly):
+            pts = tuple((x * scale + dx, y * scale + dy) for x, y in prim.pts)
+            out.append(FilledPoly(pts))
+    return out
 
 
 def compose_glyphs(

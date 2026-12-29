@@ -13,9 +13,9 @@ A clean-room, **SIL OFL 1.1** parametric **ISO 3098 Type B** technical lettering
 ## Highlights
 
 - **100% Clean-Room & Permissive (`SIL OFL 1.1`)**: Generated programmatically from ISO 3098 centerline math and Skia round-cap stroke expansion—zero proprietary assets, zero GPL/LGPL sources, **no Reserved Font Name**.
-- **Tiny Footprint**: `ISOpen-Regular.ttf` is **~38 KB** (`~12 KB` WOFF2), ready to bundle directly in desktop or WASM CAD apps.
+- **Tiny Footprint**: `ISOpen-Regular.ttf` is **~35 KB** (`~12 KB` WOFF2), ready to bundle directly in desktop or WASM CAD apps.
 - **True Equal-Stroke 15° Italic**: Centerlines are sheared *before* stroke expansion, keeping exact $d = 0.1h$ stroke width across diagonals and curves.
-- **206 Engineering Glyphs (`v0.1.0`)**: Printable ASCII, **tabular digits `0–9`**, hole-callout (`⌀ Ø ⌴ ⌵ ↧`) & ISO 1101 GD&T (`⌖ ○ ⌭ ⏤ ⏥ ⌒ ⌓ ∥ ⊥ ∠ ↗ ⌰ ◎ ⌯ ⌮ ⌳ □`) symbols, math/tolerance signs, Greek, and core European Latin-1 letters.
+- **219 Engineering Glyphs (`v0.1.1`)**: Printable ASCII, **tabular digits `0–9`**, hole-callout (`⌀ Ø ⌴ ⌵ ↧`), taper/origin/between (`⌲ ⌱ ⌳ ↔`), ISO 1101 GD&T (`⌖ ○ ⌭ ⏤ ⏥ ⌒ ⌓ ∥ ⊥ ∠ ↗ ⌰ ◎ ⌯ ⌮ □`) & circled modifiers (`Ⓔ Ⓕ Ⓘ Ⓛ Ⓜ Ⓟ Ⓡ Ⓢ Ⓣ Ⓤ`), math/tolerance signs, Greek, and core European Latin-1 letters.
 
 ## Download
 
@@ -36,7 +36,7 @@ Grab the latest ZIP archive from [**GitHub Releases**](https://github.com/cndyx/
 | Italic angle | $15^\circ$ | `-15.0°` | Equal `0.35 mm` |
 
 <details>
-<summary>Complete Glyph Contact Sheet (206 glyphs)</summary>
+<summary>Complete Glyph Contact Sheet (219 glyphs)</summary>
 
 ![ISOpen Glyph Contact Sheet](docs/specimen_grid.png)
 

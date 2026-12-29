@@ -8,6 +8,7 @@ from pathlib import Path
 
 from fontTools.fontBuilder import FontBuilder
 from fontTools.pens.areaPen import AreaPen
+from fontTools.pens.boundsPen import BoundsPen
 from fontTools.ttLib import TTFont, newTable
 from fontTools.ttLib.tables._k_e_r_n import KernTable_format_0
 
@@ -80,7 +81,7 @@ def collect_all_glyphs() -> list[GlyphDef]:
     ascii_g = build_ascii_glyphs()
     by_name = {g.name: g for g in ascii_g}
     latin_ext = build_latin_ext_glyphs(by_name)
-    symbols = build_symbol_glyphs()
+    symbols = build_symbol_glyphs(by_name)
     all_g = ascii_g + latin_ext + symbols
 
     # Sanity-check unique names and unique codepoints
@@ -273,11 +274,14 @@ def validate_font(ttf_path: Path, otf_path: Path, *, italic: bool) -> list[str]:
     if tt["OS/2"].sxHeight != X_HEIGHT:
         issues.append(f"sxHeight mismatch: {tt['OS/2'].sxHeight}")
 
-    # 2. Exact 'H' outer bounds [0, 700] (allow +/-1 unit rounding on 15-deg italic circular caps)
-    h_glyph = tt["glyf"]["H"]
-    tol = 1 if italic else 0
-    if abs(h_glyph.yMin - 0) > tol or abs(h_glyph.yMax - CAP_HEIGHT) > tol:
-        issues.append(f"Glyph 'H' y-bounds expected [0, {CAP_HEIGHT}] (±{tol}), got [{h_glyph.yMin}, {h_glyph.yMax}]")
+    # 2. Exact 'H' true curve extrema [0, 700] (allow +/-1 unit rounding on 15-deg italic circular caps)
+    gset = tt.getGlyphSet()
+    bp = BoundsPen(gset)
+    gset["H"].draw(bp)
+    _, h_ymin, _, h_ymax = bp.bounds
+    tol = 1.0 if italic else 0.0
+    if abs(h_ymin - 0.0) > tol or abs(h_ymax - CAP_HEIGHT) > tol:
+        issues.append(f"Glyph 'H' true y-bounds expected [0, {CAP_HEIGHT}] (±{tol}), got [{h_ymin:.2f}, {h_ymax:.2f}]")
 
     # 3. Exact tabular digits 0..9 advance width
     for dname in ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine"]:
@@ -286,7 +290,6 @@ def validate_font(ttf_path: Path, otf_path: Path, *, italic: bool) -> list[str]:
             issues.append(f"Digit {dname} advance {adv} != {DIGIT_ADVANCE}")
 
     # 4. Non-empty glyph net winding (TTF net area must be < 0 = CW outer)
-    gset = tt.getGlyphSet()
     for name in tt.getGlyphOrder():
         if name == "space":
             continue
@@ -382,8 +385,8 @@ def render_specimens(reg_ttf: Path, ital_ttf: Path, glyphs: list[GlyphDef], docs
         "abcdefghijklmnopqrstuvwxyz",
         "0123456789   +-*/=()[]{}<>:;,.'\"!?@#%&\\|~^_",
         "8 × ⌀17.5  ⌴ ⌀26 ↧ 17.5   4×M16-6H   Ø20 ±0.05",
-        "⌖ ⌀0.05 A B   ⊥ 0.02 A   ∥ 0.05 B   ⏥ 0.01   ⌭ 0.02   ↗ 0.03 A",
-        "HRC 45-52   Ra 3.2   1:6   C2 (2×45°)   □20   ±0.2 mm   12.5 mm²",
+        "⌖ ⌀0.05Ⓜ A B   ⊥ 0.02 A   ∥ 0.05 B   ⏥ 0.01   ⌭ 0.02   ↗ 0.03 A   ⌰ 0.04 A",
+        "HRC 45-52   Ra 3.2   ⌲ 1:6   C2 (2×45°)   □20   ±0.2 mm   12.5 mm²   ⒺⒻⒾⓁⓂⓅⓇⓈⓉⓊ",
         "Δ Ω Φ Σ Π Θ Λ   α β γ δ ε θ λ μ π ρ σ τ φ ω   Ä Ö Ü ß É Ç Ñ Å",
     ]
     for ln in lines_reg:
