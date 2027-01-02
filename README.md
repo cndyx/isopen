@@ -60,7 +60,8 @@ Grab the release ZIP archives from [**GitHub Releases**](https://github.com/cndy
 
 ```bash
 python -m venv .venv && source .venv/bin/activate   # Windows: .venv\Scripts\Activate.ps1
-pip install fonttools skia-pathops brotli pillow
+python -m pip install -e ".[dev]"
+python -m pytest -q
 
 # 1) Build ISOpen base (~1s)
 python -m src.build

@@ -61,7 +61,8 @@
 ```powershell
 python -m venv .venv
 .venv\Scripts\Activate.ps1
-pip install fonttools skia-pathops brotli pillow
+python -m pip install -e ".[dev]"
+python -m pytest -q
 
 # 1) 构建 ISOpen 底包（约 1 秒）
 python -m src.build

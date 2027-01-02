@@ -20,7 +20,11 @@ import math
 
 FAMILY_NAME = "ISOpen"
 VERSION = "0.2.0"
-VERSION_FLOAT = 0.200
+# head.fontRevision uses one minor digit and two patch digits.
+_major, _minor, _patch = map(int, VERSION.split("."))
+if _minor >= 10 or _patch >= 100:
+    raise ValueError("Font revision requires minor < 10 and patch < 100")
+VERSION_FLOAT = _major + _minor / 10 + _patch / 1000
 
 UPM = 1000
 D = 70.0              # 1 grid unit = stroke width d = 0.1 h
@@ -48,7 +52,7 @@ SPACE_ADVANCE = 6.0   # word spacing e = 6d = 420 units
 
 # Tabular digit cell: ink width = 5d (centerline 0..4), LSB = 1d, RSB = 1d -> advance = 7d = 490
 DIGIT_WIDTH_G = 4.0
-DIGIT_ADVANCE = int(round((DIGIT_WIDTH_G + 1.0 + DEFAULT_LSB + DEFAULT_RSB) * D))  # 490
+DIGIT_ADVANCE = round((DIGIT_WIDTH_G + 1.0 + DEFAULT_LSB + DEFAULT_RSB) * D)  # 490
 
 # ISO 3098-1/2 uses a strict modular drafting grid with zero optical overshoot
 OV = 0.0
