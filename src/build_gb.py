@@ -32,33 +32,18 @@ from fontTools.fontBuilder import FontBuilder
 from fontTools.pens.boundsPen import BoundsPen
 from fontTools.pens.cu2quPen import Cu2QuPen
 from fontTools.pens.filterPen import DecomposingFilterPen
-from fontTools.pens.recordingPen import RecordingPen
 from fontTools.pens.roundingPen import RoundingPen
 from fontTools.pens.transformPen import TransformPen
 from fontTools.pens.ttGlyphPen import TTGlyphPen
-from fontTools.ttLib import TTFont, newTable
-from fontTools.ttLib.tables._k_e_r_n import KernTable_format_0
+from fontTools.ttLib import TTFont
 
-from .build import KERN_PAIRS, collect_all_glyphs
 from .engine import GlyphDef, build_glyph_path, path_to_ttf_glyph
+from .font_tables import configure_common_tables, validate_metrics
+from .glyphs import collect_all_glyphs
 from .metrics import (
-    CAP_HEIGHT,
-    D,
-    DIGIT_ADVANCE,
-    HHEA_ASCENT,
-    HHEA_DESCENT,
-    HHEA_LINE_GAP,
-    ITALIC_ANGLE_DEG,
     ITALIC_TAN,
-    TYPO_ASCENDER,
-    TYPO_DESCENDER,
-    TYPO_LINE_GAP,
     UPM,
     VERSION,
-    VERSION_FLOAT,
-    WIN_ASCENT,
-    WIN_DESCENT,
-    X_HEIGHT,
 )
 
 GB_FAMILY_NAME = "ISOpen GB"
@@ -113,9 +98,7 @@ def _is_zhuque_target_cp(cp: int) -> bool:
         return True
     if 0x3200 <= cp <= 0x33FF:      # Enclosed CJK & CJK Compatibility (㎜ ㎝ ㎡ etc.)
         return True
-    if 0xFE30 <= cp <= 0xFE4F:      # CJK Compatibility Forms
-        return True
-    return False
+    return 0xFE30 <= cp <= 0xFE4F  # CJK Compatibility Forms
 
 
 class _PathopsRecordingPen:
@@ -160,7 +143,7 @@ class _PathopsRecordingPen:
 
 def _embolden_chunk_worker(
     args: tuple[str, list[tuple[str, str, int, bool, bool]], tuple[float, ...], float, float, int],
-) -> list[tuple[str, bytes, int, int]]:
+) -> tuple[list[tuple[str, bytes, int, int]], list[str]]:
     """Worker process: transform, optically embolden, and center Han glyphs."""
     zhuque_path, items, matrix, eff_sx, embolden, extra_sb = args
     zf = TTFont(zhuque_path)
@@ -168,6 +151,7 @@ def _embolden_chunk_worker(
     z_glyf_table = zf["glyf"]
     out: list[tuple[str, bytes, int, int]] = []
 
+    failures = []
     for src_name, dst_name, orig_adv, is_space, should_center in items:
         tt_glyph = None
         if is_space:
@@ -191,8 +175,9 @@ def _embolden_chunk_worker(
                     tt_glyph = tt_pen.glyph()
                 else:
                     tt_glyph = TTGlyphPen(None).glyph()
-            except Exception:
-                tt_glyph = None
+            except Exception as exc:  # noqa: BLE001 - aggregate per-glyph errors across workers
+                failures.append(f"{dst_name} ({src_name}): {type(exc).__name__}: {exc}")
+                continue
 
         if tt_glyph is None:
             tt_pen = TTGlyphPen(None)
@@ -200,12 +185,12 @@ def _embolden_chunk_worker(
             tt_glyph = tt_pen.glyph()
 
         tt_glyph.recalcBounds(None)
-        adv = int(round(orig_adv * eff_sx)) + (0 if is_space else 2 * extra_sb)
+        adv = round(orig_adv * eff_sx) + (0 if is_space else 2 * extra_sb)
         # Center Han ideographs horizontally inside their advance cell so LSB == RSB
         # (leave CJK punctuation untouched so left/right fullwidth punctuation keeps its box alignment).
         if should_center and tt_glyph.numberOfContours > 0:
             ink_w = tt_glyph.xMax - tt_glyph.xMin
-            dx_shift = int(round((adv - ink_w) / 2.0 - tt_glyph.xMin))
+            dx_shift = round((adv - ink_w) / 2.0 - tt_glyph.xMin)
             if dx_shift != 0:
                 tt_glyph.coordinates.translate((dx_shift, 0))
                 tt_glyph.recalcBounds(None)
@@ -215,7 +200,7 @@ def _embolden_chunk_worker(
         out.append((dst_name, raw_bytes, adv, lsb))
 
     zf.close()
-    return out
+    return out, failures
 
 
 def _gb_name_strings(style: str) -> dict[str, str]:
@@ -327,17 +312,25 @@ def extract_zhuque_glyphs(
         g.expand(None)
         return g
 
+    failures = []
+
+    def collect(result):
+        rows, errors = result
+        failures.extend(errors)
+        for dst_name, raw_bytes, adv, lsb in rows:
+            glyf_map[dst_name] = _unpack(raw_bytes)
+            metrics_map[dst_name] = (adv, lsb)
+
     if n_workers > 1 and len(chunks) > 1:
         with ProcessPoolExecutor(max_workers=n_workers) as pool:
-            for chunk_res in pool.map(_embolden_chunk_worker, task_args):
-                for dst_name, raw_bytes, adv, lsb in chunk_res:
-                    glyf_map[dst_name] = _unpack(raw_bytes)
-                    metrics_map[dst_name] = (adv, lsb)
+            for result in pool.map(_embolden_chunk_worker, task_args):
+                collect(result)
     else:
         for arg in task_args:
-            for dst_name, raw_bytes, adv, lsb in _embolden_chunk_worker(arg):
-                glyf_map[dst_name] = _unpack(raw_bytes)
-                metrics_map[dst_name] = (adv, lsb)
+            collect(_embolden_chunk_worker(arg))
+
+    if failures:
+        raise RuntimeError(f"Failed to embolden {len(failures)} glyphs:\n" + "\n".join(failures))
 
     print(
         f"Processed {len(order)} CJK glyphs (embolden={embolden}, slant={slant_cjk}, workers={n_workers}) "
@@ -381,66 +374,12 @@ def build_gb_style(
 
     fb = FontBuilder(UPM, isTTF=True)
     fb.setupGlyphOrder(glyph_order)
-    fb.setupCharacterMap(cmap)
     fb.setupGlyf(glyf_map)
-    fb.setupHorizontalMetrics(metrics)
-    fb.setupHorizontalHeader(
-        ascent=HHEA_ASCENT,
-        descent=HHEA_DESCENT,
-        lineGap=HHEA_LINE_GAP,
-        caretSlopeRise=1000,
-        caretSlopeRun=268 if italic else 0,
+    configure_common_tables(
+        fb, cmap, metrics, names=_gb_name_strings(style), italic=italic,
+        code_pages=(1 << 0) | (1 << 18),  # Latin 1 + Simplified Chinese GBK
     )
-    fb.setupNameTable(_gb_name_strings(style))
     _add_zh_cn_names(fb, style)
-
-    fs_selection = (0x0080 | 0x0001) if italic else (0x0080 | 0x0040)
-    mac_style = 0x0002 if italic else 0x0000
-    fb.setupOS2(
-        version=4,
-        usWeightClass=400,
-        usWidthClass=5,
-        fsType=0,
-        ySubscriptXSize=650,
-        ySubscriptYSize=600,
-        ySubscriptXOffset=0,
-        ySubscriptYOffset=75,
-        ySuperscriptXSize=650,
-        ySuperscriptYSize=600,
-        ySuperscriptXOffset=0,
-        ySuperscriptYOffset=350,
-        yStrikeoutSize=int(round(D)),
-        yStrikeoutPosition=315,
-        sTypoAscender=TYPO_ASCENDER,
-        sTypoDescender=TYPO_DESCENDER,
-        sTypoLineGap=TYPO_LINE_GAP,
-        usWinAscent=WIN_ASCENT,
-        usWinDescent=WIN_DESCENT,
-        sxHeight=X_HEIGHT,
-        sCapHeight=CAP_HEIGHT,
-        fsSelection=fs_selection,
-        achVendID="ISOP",
-        ulCodePageRange1=(1 << 0) | (1 << 18),  # Latin 1 + Simplified Chinese GBK (CP936)
-    )
-    fb.setupPost(
-        italicAngle=-ITALIC_ANGLE_DEG if italic else 0.0,
-        underlinePosition=-140,
-        underlineThickness=int(round(D)),
-        isFixedPitch=0,
-    )
-    fb.font["head"].fontRevision = VERSION_FLOAT
-    fb.font["head"].macStyle = mac_style
-
-    valid_names = set(glyph_order)
-    kern_table = newTable("kern")
-    kern_table.version = 0
-    sub = KernTable_format_0()
-    sub.coverage = 1
-    sub.format = 0
-    sub.version = 0
-    sub.kernTable = {pair: val for pair, val in KERN_PAIRS.items() if pair[0] in valid_names and pair[1] in valid_names}
-    kern_table.kernTables = [sub]
-    fb.font["kern"] = kern_table
     fb.setupMaxp()
 
     ttf_path = dist_dir / f"{GB_PS_PREFIX}-{style}.ttf"
@@ -463,29 +402,9 @@ def build_gb_style(
 
 def validate_gb_font(ttf_path: Path, *, italic: bool) -> list[str]:
     """Validate Tier-0 metric parity + GB/T 14691 Han geometry and coverage."""
-    issues: list[str] = []
     tt = TTFont(str(ttf_path))
-
-    if tt["head"].unitsPerEm != UPM:
-        issues.append(f"UPM mismatch: {tt['head'].unitsPerEm}")
-    if tt["OS/2"].sCapHeight != CAP_HEIGHT:
-        issues.append(f"sCapHeight mismatch: {tt['OS/2'].sCapHeight}")
-    if tt["OS/2"].sxHeight != X_HEIGHT:
-        issues.append(f"sxHeight mismatch: {tt['OS/2'].sxHeight}")
-
+    issues = validate_metrics(tt, italic=italic)
     gset = tt.getGlyphSet()
-    bp = BoundsPen(gset)
-    gset["H"].draw(bp)
-    _, h_ymin, _, h_ymax = bp.bounds
-    tol = 1.0 if italic else 0.0
-    if abs(h_ymin - 0.0) > tol or abs(h_ymax - CAP_HEIGHT) > tol:
-        issues.append(f"Glyph 'H' true y-bounds expected [0, {CAP_HEIGHT}] (±{tol}), got [{h_ymin:.2f}, {h_ymax:.2f}]")
-
-    for dname in ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine"]:
-        adv, _ = tt["hmtx"][dname]
-        if adv != DIGIT_ADVANCE:
-            issues.append(f"Digit {dname} advance {adv} != {DIGIT_ADVANCE}")
-
     cmap = tt.getBestCmap()
     refs = "国永工程技术要求倒角未注螺纹孔材料热处理图纸名称比例"
     missing = [ch for ch in refs if ord(ch) not in cmap]
@@ -573,7 +492,7 @@ def render_gb_specimen(reg_ttf: Path, ital_ttf: Path, out_png: Path) -> None:
         (y + 52, f_reg_lg, "技术要求 H8/f7  ⌀20.00 ±0.05  共1张  45钢  粗糙度  0123456789"),
         (y + 132, f_it_lg, "技术要求 H8/f7  ⌀20.00 ±0.05  共1张  45钢  粗糙度  1111111111"),
     ]:
-        cap_y = label_y - int(round(56 * 0.70))
+        cap_y = label_y - round(56 * 0.70)
         dr.line([(40, label_y), (W - 40, label_y)], fill=(210, 230, 250), width=1)
         dr.line([(40, cap_y), (W - 40, cap_y)], fill=(248, 218, 218), width=1)
         dr.text((40, label_y), text_str, fill=(12, 74, 88), font=font_obj, anchor="ls")

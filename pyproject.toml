@@ -1,6 +1,6 @@
 [project]
 name = "isopen"
-version = "0.2.0"
+dynamic = ["version"]
 description = "ISOpen: Clean-room SIL OFL 1.1 parametric ISO 3098 Type B technical lettering font for CAD drawings"
 readme = "README.md"
 license = { text = "OFL-1.1" }
@@ -16,3 +16,20 @@ dependencies = [
 Homepage = "https://github.com/cndyx/isopen"
 Repository = "https://github.com/cndyx/isopen"
 Issues = "https://github.com/cndyx/isopen/issues"
+
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+packages = ["src"]
+
+[tool.setuptools.dynamic]
+version = {attr = "src.metrics.VERSION"}
+
+[project.optional-dependencies]
+dev = ["pytest>=8"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]

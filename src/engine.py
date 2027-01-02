@@ -13,12 +13,12 @@ fattened on diagonals/curves).
 from __future__ import annotations
 
 import math
+from collections.abc import Iterable
 from dataclasses import dataclass, field
-from typing import Iterable, Sequence
 
 import pathops
 
-from .metrics import D, DEFAULT_LSB, DEFAULT_RSB, ITALIC_TAN, R
+from .metrics import DEFAULT_LSB, DEFAULT_RSB, ITALIC_TAN, D, R
 
 Point = tuple[float, float]
 
@@ -141,7 +141,7 @@ class GlyphDef:
     def advance_width(self) -> int:
         if self.advance_override is not None:
             return self.advance_override
-        return int(round((self.lsb_g + self.width_g + 1.0 + self.rsb_g) * D))
+        return round((self.lsb_g + self.width_g + 1.0 + self.rsb_g) * D)
 
 
 # ---------------------------------------------------------------------------
@@ -156,7 +156,7 @@ def _arc_to_cubics(
     sweep = a1_deg - a0_deg
     if abs(sweep) < 1e-6:
         return []
-    n = max(1, int(math.ceil(abs(sweep) / 60.0)))
+    n = max(1, math.ceil(abs(sweep) / 60.0))
     step = math.radians(sweep / n)
     alpha = (4.0 / 3.0) * math.tan(step / 4.0)
     segs: list[tuple[Point, Point, Point, Point]] = []
@@ -269,14 +269,13 @@ def build_glyph_path(
             cx, cy = tx((prim.cx, prim.cy))
             _add_circle_contour(solid_path, cx, cy, prim.radius_scale * D)
             has_solid = True
-        elif isinstance(prim, FilledPoly):
-            if len(prim.pts) >= 3:
-                pts = [tx(pt) for pt in prim.pts]
-                solid_path.moveTo(*pts[0])
-                for pt in pts[1:]:
-                    solid_path.lineTo(*pt)
-                solid_path.close()
-                has_solid = True
+        elif isinstance(prim, FilledPoly) and len(prim.pts) >= 3:
+            pts = [tx(pt) for pt in prim.pts]
+            solid_path.moveTo(*pts[0])
+            for pt in pts[1:]:
+                solid_path.lineTo(*pt)
+            solid_path.close()
+            has_solid = True
 
     combined = pathops.Path()
     for scale, skel in stroke_groups.items():
@@ -307,7 +306,7 @@ def path_to_ttf_glyph(path: pathops.Path):
 
 def path_to_cff_charstring(path: pathops.Path, advance_width: int, private_dict):
     """Convert a CCW-wound pathops.Path into a CFF T2CharString via exact quad->cubic elevation."""
-    from fontTools.pens.basePen import BasePen, decomposeQuadraticSegment
+    from fontTools.pens.basePen import BasePen
     from fontTools.pens.roundingPen import RoundingPen
     from fontTools.pens.t2CharStringPen import T2CharStringPen
 
